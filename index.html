@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SurakshaPay — Safe &amp; Simple UPI Payments</title>
+  <meta name="description" content="SurakshaPay is a mobile-first UPI payment safety prototype designed for first-time UPI users and senior citizens in India." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Desktop presentation wrapper centers the 390px mobile viewport -->
+  <div class="device-stage">
+    <div class="app-frame" id="app-frame">
+
+      <!-- =========================================================
+           SCREEN 1: WELCOME & LANGUAGE SELECTION (ONBOARDING)
+           ========================================================= -->
+      <section class="screen screen-onboarding" id="screen-onboarding" aria-label="Welcome to SurakshaPay">
+        <div class="onboarding-top">
+          <div class="demo-pill">
+            <span class="demo-dot" aria-hidden="true"></span>
+            <span data-i18n="prototypeBadge">Hackathon Prototype • Simulated Only</span>
+          </div>
+
+          <!-- SurakshaPay Brand Mark -->
+          <div class="brand-hero">
+            <div class="brand-logo-wrap" aria-hidden="true">
+              <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M32 5L10 14V30.5C10 45.2 19.4 58.2 32 62C44.6 58.2 54 45.2 54 30.5V14L32 5Z" fill="url(#shieldGrad)" />
+                <path d="M32 10.5L15 17.5V30.3C15 41.9 22.2 52.3 32 55.6C41.8 52.3 49 41.9 49 30.3V17.5L32 10.5Z" stroke="rgba(255,255,255,0.32)" stroke-width="2" />
+                <path d="M25 24H39M25 30H37M28 24C31.5 24 34 26.2 34 29.5C34 32.8 31.5 35 28 35H25L35 45" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="47" cy="46" r="10" fill="#10B981" stroke="#FFFFFF" stroke-width="2.5" />
+                <path d="M43 46L45.8 48.8L51.5 43" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <defs>
+                  <linearGradient id="shieldGrad" x1="10" y1="5" x2="54" y2="62" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#0F2942" />
+                    <stop offset="1" stop-color="#1E4D7B" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <h1 class="brand-title">Suraksha<span>Pay</span></h1>
+            <p class="brand-tagline" data-i18n="welcomeTagline">Your money. Your safety.</p>
+          </div>
+
+          <!-- Language Selector -->
+          <div class="card onboarding-lang-card">
+            <label class="section-eyebrow" data-i18n="chooseLanguage">Choose Your Language / अपनी भाषा चुनें</label>
+            <div class="lang-grid" role="radiogroup" aria-label="Language selection">
+              <button type="button" class="lang-option active" data-lang-choice="en" aria-pressed="true">
+                <span class="lang-native">English</span>
+                <span class="lang-sub">Simple &amp; Clear</span>
+              </button>
+              <button type="button" class="lang-option" data-lang-choice="hi" aria-pressed="false">
+                <span class="lang-native">हिन्दी</span>
+                <span class="lang-sub">सरल और सुरक्षित</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Simple Safety Explanation -->
+          <div class="card protection-card">
+            <h2 class="protection-heading" data-i18n="howItProtects">How SurakshaPay protects you</h2>
+            <ul class="protection-list">
+              <li>
+                <span class="prot-icon prot-icon-green" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                </span>
+                <div>
+                  <strong data-i18n="prot1Title">See real name before paying</strong>
+                  <p data-i18n="prot1Desc">Always verify the recipient's bank name and UPI ID clearly.</p>
+                </div>
+              </li>
+              <li>
+                <span class="prot-icon prot-icon-amber" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                </span>
+                <div>
+                  <strong data-i18n="prot2Title">Instant scam warnings</strong>
+                  <p data-i18n="prot2Desc">Alerts you before paying unknown IDs or fake cashback requests.</p>
+                </div>
+              </li>
+              <li>
+                <span class="prot-icon prot-icon-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <div>
+                  <strong data-i18n="prot3Title">Trusted family approval</strong>
+                  <p data-i18n="prot3Desc">Get a family member's check on large or unusual payments.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="onboarding-footer">
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-onboarding-continue">
+            <span data-i18n="continueBtn">Continue</span>
+            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <p class="sim-disclaimer" data-i18n="simDisclaimerShort">Demo prototype: No real bank account or UPI PIN is used.</p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           MAIN APPLICATION SHELL (HEADER + VIEWS + BOTTOM NAV)
+           ========================================================= -->
+      <div class="app-shell hidden" id="app-shell">
+        <!-- Persistent Top Bar -->
+        <header class="app-header">
+          <div class="header-left">
+            <button type="button" class="header-brand-btn" id="btn-header-home" aria-label="SurakshaPay Home">
+              <span class="mini-shield" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M16 2.5L5 7V15.5C5 22.8 9.7 29.3 16 31.2C22.3 29.3 27 22.8 27 15.5V7L16 2.5Z" fill="#0F2942"/>
+                  <path d="M12.5 11.5H19.5M12.5 14.8H18.5M14 11.5C16 11.5 17.4 12.8 17.4 14.6C17.4 16.4 16 17.6 14 17.6H12.5L18 23" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="header-brand-text">Suraksha<span>Pay</span></span>
+            </button>
+            <span class="sim-chip" data-i18n="simChip">SIMULATED</span>
+          </div>
+
+          <div class="header-controls">
+            <button type="button" class="icon-pill-btn" id="btn-toggle-textsize" aria-label="Toggle Large Text Mode" title="Large Text">
+              <span class="text-size-icon">A+</span>
+            </button>
+            <button type="button" class="lang-switch-pill" id="btn-header-lang" aria-label="Switch Language">
+              <span id="header-lang-label">हिन्दी</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Scrollable View Container -->
+        <main class="app-main" id="app-main">
+
+          <!-- -------------------------------------------------------
+               SCREEN 2: HOME DASHBOARD
+               ------------------------------------------------------- -->
+          <section class="view active" id="view-home" aria-label="Home Dashboard">
+            <!-- Greeting & Balance Card -->
+            <div class="home-hero-card">
+              <div class="greeting-row">
+                <div>
+                  <p class="greeting-sub" data-i18n="welcomeBack">Safe Payments Mode</p>
+                  <h2 class="greeting-name" data-i18n="greetingNamaste">Namaste, Abhishek</h2>
+                </div>
+                <div class="shield-status-pill" id="home-shield-pill">
+                  <span class="pulse-dot" aria-hidden="true"></span>
+                  <span data-i18n="shieldActive">Protected</span>
+                </div>
+              </div>
+
+              <div class="balance-box">
+                <div class="balance-meta">
+                  <span class="balance-label" data-i18n="availableBalance">Available Balance (Simulated)</span>
+                  <button type="button" class="balance-eye-btn" id="btn-toggle-balance" aria-label="Show or hide balance">
+                    <svg id="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <div class="balance-amount" id="home-balance-display">₹42,850.00</div>
+                <p class="balance-upi-id">UPI ID: abhishek.verma@okaxis</p>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions-grid" role="group" aria-label="Quick Actions">
+              <button type="button" class="quick-action-btn qa-primary" id="btn-qa-send">
+                <span class="qa-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </span>
+                <span class="qa-label" data-i18n="sendMoney">Send Money</span>
+              </button>
+
+              <button type="button" class="quick-action-btn" id="btn-qa-scan">
+                <span class="qa-icon qa-icon-navy" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx="0.5"/><rect x="13" y="7" width="4" height="4" rx="0.5"/><rect x="7" y="13" width="4" height="4" rx="0.5"/><path d="M14 14h3v3h-3z"/></svg>
+                </span>
+                <span class="qa-label" data-i18n="scanQR">Scan QR</span>
+              </button>
+
+              <button type="button" class="quick-action-btn" id="btn-qa-request">
+                <span class="qa-icon qa-icon-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                </span>
+                <span class="qa-label" data-i18n="requestMoney">Request Money</span>
+              </button>
+            </div>
+
+            <!-- Prominent Non-Intrusive Safety Status Card -->
+            <div class="card safety-status-card">
+              <div class="safety-status-head">
+                <div class="safety-badge-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <div class="safety-status-copy">
+                  <h3 data-i18n="safetyCardTitle">Suraksha Safety Shield: Active</h3>
+                  <p data-i18n="safetyCardDesc">Scam detection, name verification, and high-value checks are protecting your payments.</p>
+                </div>
+              </div>
+              <div class="safety-rule-tip">
+                <span class="tip-dot" aria-hidden="true"></span>
+                <span data-i18n="goldenRule">Golden Rule: You never enter a PIN or pay money to receive money.</span>
+              </div>
+            </div>
+
+            <!-- Trusted Family Member Section -->
+            <div class="card family-home-card" id="home-family-card">
+              <div class="card-header-row">
+                <div class="card-title-group">
+                  <span class="mini-icon-circle" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </span>
+                  <h3 data-i18n="trustedFamilyTitle">Trusted Family Guard</h3>
+                </div>
+                <button type="button" class="text-link-btn" id="btn-home-manage-family" data-i18n="manageBtn">Manage</button>
+              </div>
+              <div id="home-family-content">
+                <!-- Populated dynamically by script.js -->
+              </div>
+            </div>
+
+            <!-- Recent Contacts -->
+            <div class="section-block">
+              <div class="section-head">
+                <h3 data-i18n="recentContacts">Trusted Contacts</h3>
+                <button type="button" class="text-link-btn" id="btn-home-all-contacts" data-i18n="sendNewBtn">Pay New ID</button>
+              </div>
+              <div class="contacts-strip" id="home-contacts-strip">
+                <!-- Populated dynamically by script.js -->
+              </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="section-block">
+              <div class="section-head">
+                <h3 data-i18n="recentTransactions">Recent Transactions</h3>
+                <button type="button" class="text-link-btn" id="btn-home-see-history" data-i18n="viewAll">View All</button>
+              </div>
+              <div class="txn-list" id="home-recent-txns">
+                <!-- Populated dynamically by script.js -->
+              </div>
+            </div>
+          </section>
+
+          <!-- -------------------------------------------------------
+               SCREEN 3: SEND MONEY FLOW (4 STEPS)
+               ------------------------------------------------------- -->
+          <section class="view" id="view-send" aria-label="Send Money">
+            <div class="subview-header">
+              <button type="button" class="back-btn" id="btn-send-back" aria-label="Back">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span data-i18n="backBtn">Back</span>
+              </button>
+              <h2 class="subview-title" data-i18n="sendMoneyTitle">Send Money</h2>
+              <span class="step-pill" id="send-step-pill">1 / 4</span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="step-progress" aria-hidden="true">
+              <div class="step-progress-bar" id="send-progress-bar" style="width: 25%;"></div>
+            </div>
+
+            <!-- Step 1: Select Recipient -->
+            <div class="send-step active" id="send-step-1">
+              <h3 class="step-heading" data-i18n="step1Heading">Who are you paying?</h3>
+              <p class="step-subtext" data-i18n="step1Subtext">Select a saved contact or type a UPI ID carefully.</p>
+
+              <!-- Enter Custom UPI ID -->
+              <div class="card form-card">
+                <label class="input-label" for="input-upi-id" data-i18n="enterUpiLabel">Enter UPI ID</label>
+                <div class="upi-input-row">
+                  <input type="text" id="input-upi-id" class="text-input" placeholder="e.g. ramesh.sharma@oksbi" autocomplete="off" />
+                  <button type="button" class="btn btn-primary" id="btn-verify-upi" data-i18n="verifyBtn">Verify</button>
+                </div>
+                <p class="field-error hidden" id="upi-error-msg"></p>
+
+                <!-- Helpful Hackathon Demo Chips -->
+                <div class="demo-scenarios">
+                  <span class="demo-scenarios-label" data-i18n="quickDemoTests">Quick test scenarios:</span>
+                  <div class="scenario-chips">
+                    <button type="button" class="chip-btn" data-test-upi="unknown.seller99@ybl" data-i18n="chipUnknown">Unknown UPI</button>
+                    <button type="button" class="chip-btn chip-danger" data-test-upi="kyc.reward@ybl" data-i18n="chipSuspicious">Suspicious ID</button>
+                    <button type="button" class="chip-btn chip-amber" id="btn-trigger-collect-demo" data-i18n="chipCollect">Collect Request</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Saved Contacts List -->
+              <div class="section-head">
+                <h4 data-i18n="savedContacts">Saved &amp; Verified Contacts</h4>
+              </div>
+              <div class="contact-select-list" id="send-contacts-list">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Step 2: Recipient Verification -->
+            <div class="send-step" id="send-step-2">
+              <h3 class="step-heading" data-i18n="step2Heading">Verify Recipient Details</h3>
+              <p class="step-subtext" data-i18n="step2Subtext">Confirm this is the exact person you want to pay.</p>
+
+              <div class="card verify-recipient-card" id="verify-recipient-card">
+                <!-- Populated dynamically with Avatar, Name, UPI ID, Bank, Match Status -->
+              </div>
+
+              <div class="step-actions">
+                <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-step2-continue" data-i18n="confirmRecipientBtn">
+                  Yes, This Is Correct — Continue
+                </button>
+                <button type="button" class="btn btn-secondary btn-block" id="btn-step2-change" data-i18n="changeRecipientBtn">
+                  Choose Someone Else
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 3: Enter Payment Amount & Purpose -->
+            <div class="send-step" id="send-step-3">
+              <div class="mini-recipient-banner" id="step3-recipient-banner">
+                <!-- Populated dynamically -->
+              </div>
+
+              <div class="card amount-card">
+                <label class="input-label" for="input-amount" data-i18n="enterAmountLabel">Enter Amount (₹)</label>
+                <div class="amount-input-wrap">
+                  <span class="currency-prefix">₹</span>
+                  <input type="number" id="input-amount" class="amount-input" inputmode="numeric" placeholder="0" min="1" max="100000" />
+                </div>
+                <p class="field-error hidden" id="amount-error-msg"></p>
+
+                <div class="quick-amount-chips">
+                  <button type="button" class="amt-chip" data-amt="200">₹200</button>
+                  <button type="button" class="amt-chip" data-amt="500">₹500</button>
+                  <button type="button" class="amt-chip" data-amt="1500">₹1,500</button>
+                  <button type="button" class="amt-chip" data-amt="6000">₹6,000</button>
+                  <button type="button" class="amt-chip" data-amt="15000">₹15,000</button>
+                </div>
+
+                <div class="purpose-section">
+                  <label class="input-label" for="input-purpose" data-i18n="paymentPurposeLabel">Payment Purpose</label>
+                  <div class="purpose-pills" id="purpose-pills">
+                    <button type="button" class="purpose-pill active" data-purpose="Groceries & Daily Needs" data-i18n="purposeGroceries">Groceries</button>
+                    <button type="button" class="purpose-pill" data-purpose="Medical & Pharmacy" data-i18n="purposeMedical">Medicine</button>
+                    <button type="button" class="purpose-pill" data-purpose="Family Support" data-i18n="purposeFamily">Family</button>
+                    <button type="button" class="purpose-pill" data-purpose="Utility Bill" data-i18n="purposeBill">Bill</button>
+                  </div>
+                  <input type="text" id="input-purpose" class="text-input mt-sm" value="Groceries & Daily Needs" placeholder="e.g. Groceries, Rent, or test 'receive cashback'" />
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-step3-continue" data-i18n="reviewPaymentBtn">
+                Review Payment
+              </button>
+            </div>
+
+            <!-- Step 4: Payment Review -->
+            <div class="send-step" id="send-step-4">
+              <h3 class="step-heading" data-i18n="step4Heading">Review Before Paying</h3>
+              <p class="step-subtext" data-i18n="step4Subtext">Check every detail carefully. Never rush a payment.</p>
+
+              <div class="card review-card" id="review-summary-card">
+                <!-- Populated dynamically -->
+              </div>
+
+              <div class="sim-notice-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <span data-i18n="noPinNotice">Prototype notice: No UPI PIN is collected and no real bank transfer occurs.</span>
+              </div>
+
+              <button type="button" class="btn btn-emerald btn-lg btn-block" id="btn-confirm-payment" data-i18n="confirmPaymentBtn">
+                Confirm Simulated Payment
+              </button>
+            </div>
+          </section>
+
+          <!-- -------------------------------------------------------
+               SCREEN 6: QR CODE SAFETY (SCAN QR)
+               ------------------------------------------------------- -->
+          <section class="view" id="view-qr" aria-label="QR Code Safety">
+            <div class="subview-header">
+              <button type="button" class="back-btn" data-nav-back="home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span data-i18n="backBtn">Back</span>
+              </button>
+              <h2 class="subview-title" data-i18n="scanQRTitle">Safe QR Scanner</h2>
+              <span class="spacer-40"></span>
+            </div>
+
+            <!-- Important QR Safety Rule -->
+            <div class="qr-safety-banner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+              <strong data-i18n="qrRuleBanner">Scanning a QR code to send money will not earn you money.</strong>
+            </div>
+
+            <!-- Simulated QR Scanner Frame -->
+            <div class="card qr-scanner-card">
+              <div class="qr-viewfinder" id="qr-viewfinder">
+                <div class="qr-corner tl"></div>
+                <div class="qr-corner tr"></div>
+                <div class="qr-corner bl"></div>
+                <div class="qr-corner br"></div>
+                <div class="qr-scan-line"></div>
+                <div class="qr-sample-graphic" aria-hidden="true">
+                  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="12" y="12" width="32" height="32" rx="4" stroke="#93C5FD" stroke-width="4"/>
+                    <rect x="21" y="21" width="14" height="14" rx="2" fill="#93C5FD"/>
+                    <rect x="76" y="12" width="32" height="32" rx="4" stroke="#93C5FD" stroke-width="4"/>
+                    <rect x="85" y="21" width="14" height="14" rx="2" fill="#93C5FD"/>
+                    <rect x="12" y="76" width="32" height="32" rx="4" stroke="#93C5FD" stroke-width="4"/>
+                    <rect x="21" y="85" width="14" height="14" rx="2" fill="#93C5FD"/>
+                    <rect x="54" y="16" width="10" height="10" fill="#93C5FD"/>
+                    <rect x="54" y="34" width="10" height="10" fill="#93C5FD"/>
+                    <rect x="54" y="54" width="14" height="14" fill="#10B981"/>
+                    <rect x="76" y="54" width="12" height="10" fill="#93C5FD"/>
+                    <rect x="96" y="54" width="12" height="14" fill="#93C5FD"/>
+                    <rect x="16" y="54" width="12" height="12" fill="#93C5FD"/>
+                    <rect x="34" y="54" width="12" height="12" fill="#93C5FD"/>
+                    <rect x="54" y="76" width="12" height="12" fill="#93C5FD"/>
+                    <rect x="76" y="76" width="16" height="16" fill="#93C5FD"/>
+                    <rect x="96" y="92" width="12" height="16" fill="#93C5FD"/>
+                    <rect x="54" y="96" width="16" height="12" fill="#93C5FD"/>
+                  </svg>
+                </div>
+                <p class="qr-cam-note" data-i18n="qrCameraNote">Simulated QR scanner — camera is not accessed</p>
+              </div>
+
+              <p class="qr-permission-text" data-i18n="qrPermissionText">
+                Camera permission explanation: SurakshaPay only uses your camera while scanning a merchant QR and checks the recipient before you pay.
+              </p>
+
+              <div class="qr-sim-buttons">
+                <button type="button" class="btn btn-primary btn-block" id="btn-sim-qr-safe" data-i18n="simQrSafeBtn">
+                  Simulate Scan: Verified Kirana Store
+                </button>
+                <button type="button" class="btn btn-outline-amber btn-block" id="btn-sim-qr-unknown" data-i18n="simQrUnknownBtn">
+                  Simulate Scan: Unknown Person QR
+                </button>
+              </div>
+            </div>
+
+            <!-- QR Payment Preview (Hidden until scanned) -->
+            <div class="card qr-preview-card hidden" id="qr-preview-card">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- -------------------------------------------------------
+               REQUEST MONEY & COLLECT REQUEST SCAM SIMULATOR
+               ------------------------------------------------------- -->
+          <section class="view" id="view-request" aria-label="Request Money">
+            <div class="subview-header">
+              <button type="button" class="back-btn" data-nav-back="home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span data-i18n="backBtn">Back</span>
+              </button>
+              <h2 class="subview-title" data-i18n="requestMoneyTitle">Request Money</h2>
+              <span class="spacer-40"></span>
+            </div>
+
+            <div class="card receive-info-card">
+              <div class="receive-badge" data-i18n="safeToReceiveBadge">Receiving Money Is Always Safe</div>
+              <h3 data-i18n="yourUpiTitle">Your Verified UPI ID</h3>
+              <div class="my-upi-box">
+                <span>abhishek.verma@okaxis</span>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-copy-my-upi" data-i18n="copyBtn">Copy</button>
+              </div>
+              <p class="step-subtext" data-i18n="receiveExplanation">
+                To receive money from someone, simply share your UPI ID above. You NEVER need to approve a payment request or enter a PIN to receive money.
+              </p>
+            </div>
+
+            <div class="card collect-demo-card">
+              <div class="collect-tag" data-i18n="scamAlertDemoTag">Hackathon Scam Simulation</div>
+              <h3 data-i18n="fakeCollectTitle">Incoming Collect Request Example</h3>
+              <p class="step-subtext" data-i18n="fakeCollectDesc">
+                Fraudsters often send a "Collect Request" pretending you won a prize or cashback. Test how SurakshaPay protects you:
+              </p>
+              <div class="fake-collect-preview">
+                <div>
+                  <strong>Prize Claim Desk (lucky.bonus@ybl)</strong>
+                  <span>"Approve ₹1,999 to receive ₹9,999 cashback"</span>
+                </div>
+                <span class="amount-danger">₹1,999</span>
+              </div>
+              <button type="button" class="btn btn-danger-outline btn-block" id="btn-test-collect-scam" data-i18n="testCollectBtn">
+                Test Clicking This Collect Request
+              </button>
+            </div>
+          </section>
+
+          <!-- -------------------------------------------------------
+               SCREEN 5: TRUSTED FAMILY MEMBER APPROVAL
+               ------------------------------------------------------- -->
+          <section class="view" id="view-family-approval" aria-label="Family Approval Required">
+            <div class="subview-header">
+              <button type="button" class="back-btn" id="btn-family-cancel-flow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span data-i18n="cancelBtn">Cancel</span>
+              </button>
+              <h2 class="subview-title" data-i18n="familyApprovalTitle">Family Approval</h2>
+              <span class="spacer-40"></span>
+            </div>
+
+            <div class="card family-gate-card" id="family-gate-card">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- -------------------------------------------------------
+               PAYMENT RESULT SCREEN (SUCCESS / CANCELLED)
+               ------------------------------------------------------- -->
+          <section class="view" id="view-payment-result" aria-label="Payment Result">
+            <div class="card result-card" id="payment-result-card">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- -------------------------------------------------------
+               SCREEN 7: TRANSACTION HISTORY
+               ------------------------------------------------------- -->
+          <section class="view" id="view-history" aria-label="Transaction History">
+            <div class="view-title-bar">
+              <h2 data-i18n="historyTitle">Transaction History</h2>
+              <span class="count-pill" id="history-count-pill">0</span>
+            </div>
+
+            <!-- Search Input -->
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="history-search-input" class="search-input" placeholder="Search by name, UPI ID, or purpose" />
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="filter-pills" role="tablist" aria-label="Filter transactions by status">
+              <button type="button" class="filter-pill active" data-filter="all" data-i18n="filterAll">All</button>
+              <button type="button" class="filter-pill" data-filter="success" data-i18n="filterSuccess">Successful</button>
+              <button type="button" class="filter-pill" data-filter="pending" data-i18n="filterPending">Pending</button>
+              <button type="button" class="filter-pill" data-filter="failed" data-i18n="filterFailed">Failed</button>
+            </div>
+
+            <!-- Transactions List -->
+            <div class="txn-list" id="history-txn-list">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- -------------------------------------------------------
+               TRANSACTION DETAIL SCREEN
+               ------------------------------------------------------- -->
+          <section class="view" id="view-txn-detail" aria-label="Transaction Details">
+            <div class="subview-header">
+              <button type="button" class="back-btn" id="btn-detail-back">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span data-i18n="backBtn">Back</span>
+              </button>
+              <h2 class="subview-title" data-i18n="txnDetailsTitle">Transaction Details</h2>
+              <span class="spacer-40"></span>
+            </div>
+
+            <div id="txn-detail-content">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- -------------------------------------------------------
+               SCREEN 8: ONE-TAP REPORT & DISPUTE
+               ------------------------------------------------------- -->
+          <section class="view" id="view-report" aria-label="Report or Dispute Transaction">
+            <div class="subview-header">
+              <button type="button" class="back-btn" id="btn-report-back">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span data-i18n="backBtn">Back</span>
+              </button>
+              <h2 class="subview-title" data-i18n="reportTitle">Report / Dispute</h2>
+              <span class="spacer-40"></span>
+            </div>
+
+            <div id="report-flow-container">
+              <!-- Populated dynamically (Form or Confirmation screen) -->
+            </div>
+          </section>
+
+          <!-- -------------------------------------------------------
+               PROFILE & ACCESSIBILITY SETTINGS
+               ------------------------------------------------------- -->
+          <section class="view" id="view-profile" aria-label="Profile and Settings">
+            <div class="view-title-bar">
+              <h2 data-i18n="profileTitle">Profile &amp; Safety</h2>
+            </div>
+
+            <!-- User Profile Card -->
+            <div class="card profile-hero-card">
+              <div class="avatar avatar-lg avatar-navy">AV</div>
+              <div>
+                <h3 class="profile-name">Abhishek Verma</h3>
+                <p class="profile-upi">abhishek.verma@okaxis</p>
+                <span class="verified-inline" data-i18n="simAccountTag">Simulated Demo Account</span>
+              </div>
+            </div>
+
+            <!-- Language & Accessibility -->
+            <div class="card settings-card">
+              <h3 class="settings-heading" data-i18n="accessibilityHeading">Language &amp; Readability</h3>
+
+              <div class="setting-row">
+                <div>
+                  <strong data-i18n="languageLabel">App Language</strong>
+                  <p data-i18n="languageDesc">Switch between English and Hindi</p>
+                </div>
+                <div class="segmented-toggle" role="group" aria-label="Language toggle">
+                  <button type="button" class="seg-btn active" data-profile-lang="en">EN</button>
+                  <button type="button" class="seg-btn" data-profile-lang="hi">हिन्दी</button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <strong data-i18n="largeTextLabel">Large Text Mode</strong>
+                  <p data-i18n="largeTextDesc">Bigger, easier-to-read text and buttons</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-large-text" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Trusted Family Member Config -->
+            <div class="card settings-card">
+              <div class="card-header-row">
+                <h3 class="settings-heading" data-i18n="familySettingsHeading">Trusted Family Guard</h3>
+                <button type="button" class="text-link-btn" id="btn-profile-edit-family" data-i18n="editBtn">Edit</button>
+              </div>
+              <div id="profile-family-summary">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Demo Controls -->
+            <div class="card settings-card">
+              <h3 class="settings-heading" data-i18n="demoControlsHeading">Demo Controls</h3>
+              <button type="button" class="btn btn-secondary btn-block mb-sm" id="btn-revisit-welcome" data-i18n="viewWelcomeBtn">
+                View Welcome Screen Again
+              </button>
+              <button type="button" class="btn btn-danger-outline btn-block" id="btn-reset-demo" data-i18n="resetDemoBtn">
+                Reset Demo Data
+              </button>
+              <p class="sim-disclaimer mt-sm" data-i18n="prototypeFullDisclaimer">
+                Disclaimer: SurakshaPay is a hackathon prototype. No real bank accounts, UPI PINs, SMS alerts, or real payments are processed.
+              </p>
+            </div>
+          </section>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" id="bottom-nav" aria-label="Primary Navigation">
+          <button type="button" class="nav-item active" data-nav="home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span data-i18n="navHome">Home</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span data-i18n="navHistory">History</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span data-i18n="navProfile">Profile</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- =========================================================
+           MODAL 1: REAL-TIME SCAM WARNING MODAL
+           ========================================================= -->
+      <div class="modal-backdrop hidden" id="scam-modal" role="dialog" aria-modal="true" aria-labelledby="scam-modal-title">
+        <div class="modal-card scam-modal-card">
+          <div class="scam-icon-circle" id="scam-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <h2 class="scam-title" id="scam-modal-title" data-i18n="scamModalHeadline">
+            STOP! You are sending money to an unknown person.
+          </h2>
+          <p class="scam-rule-highlight" data-i18n="scamRuleHighlight">
+            You never need to send money to receive money.
+          </p>
+          <div class="scam-reasons-box" id="scam-reasons-box">
+            <!-- Populated dynamically with specific risk reasons -->
+          </div>
+          <div class="scam-actions">
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-scam-cancel" data-i18n="cancelPaymentBtn">
+              Cancel Payment
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-block" id="btn-scam-continue" data-i18n="continueAnywayBtn">
+              I Understand, Continue
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           MODAL 2: TRUSTED FAMILY MEMBER SETTINGS MODAL
+           ========================================================= -->
+      <div class="modal-backdrop hidden" id="family-modal" role="dialog" aria-modal="true" aria-labelledby="family-modal-title">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h2 id="family-modal-title" data-i18n="familyModalTitle">Trusted Family Member</h2>
+            <button type="button" class="close-x-btn" id="btn-close-family-modal" aria-label="Close">×</button>
+          </div>
+          <form id="family-form" class="family-form">
+            <div class="form-group">
+              <label class="input-label" for="family-name-input" data-i18n="familyNameLabel">Family Member Name</label>
+              <input type="text" id="family-name-input" class="text-input" required placeholder="e.g. Priya Sharma" />
+            </div>
+            <div class="form-group">
+              <label class="input-label" for="family-relation-input" data-i18n="familyRelationLabel">Relationship</label>
+              <input type="text" id="family-relation-input" class="text-input" required placeholder="e.g. Daughter, Son, Spouse" />
+            </div>
+            <div class="form-group">
+              <label class="input-label" for="family-phone-input" data-i18n="familyPhoneLabel">Phone Number</label>
+              <input type="tel" id="family-phone-input" class="text-input" required placeholder="e.g. +91 98765 43210" />
+            </div>
+            <div class="form-group">
+              <label class="input-label" for="family-threshold-input" data-i18n="familyThresholdLabel">Require Approval Above (₹)</label>
+              <input type="number" id="family-threshold-input" class="text-input" min="500" max="100000" step="500" required />
+              <div class="threshold-presets">
+                <button type="button" class="amt-chip" data-thresh="2000">₹2,000</button>
+                <button type="button" class="amt-chip" data-thresh="5000">₹5,000</button>
+                <button type="button" class="amt-chip" data-thresh="10000">₹10,000</button>
+              </div>
+            </div>
+            <div class="setting-row compact-row">
+              <div>
+                <strong data-i18n="approveUnusualLabel">Approve Unusual Payments</strong>
+                <p data-i18n="approveUnusualDesc">Ask family member if a payment triggers a scam alert</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="family-unusual-toggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <p class="sim-disclaimer" data-i18n="familyModalSimNote">Simulated setting: No real SMS or bank alert is sent.</p>
+            <button type="submit" class="btn btn-primary btn-lg btn-block" data-i18n="saveFamilyBtn">Save Family Guard</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
