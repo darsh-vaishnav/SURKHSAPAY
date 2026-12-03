@@ -1,6 +1,6 @@
-# Google Pay India — Interactive Web App Clone
+# Suraksha Pay — Interactive Web App Clone
 
-A mobile-first interactive web clone replicating every screen, visual layout, navigation flow, and interaction from the reference Google Pay India app recording, built with **HTML5**, **CSS3**, and **vanilla JavaScript**.
+A mobile-first interactive web clone replicating every screen, visual layout, navigation flow, and interaction from the reference Suraksha Pay app recording, built with **HTML5**, **CSS3**, and **vanilla JavaScript**.
 
 ## Features Implemented
 
@@ -14,7 +14,7 @@ A mobile-first interactive web clone replicating every screen, visual layout, na
   - **Credit cards & loans** (CIBIL score check, Personal loan details & EMI estimator, Flex credit card waitlist).
   - **Offers & rewards** (Rewards, Offers, Referrals, Pocket money offer).
   - **Manage your money** with smooth scroll-to-top coachmark spotlights for transaction history and bank balance.
-- **Money Tab**: Bank balance setup/check, CIBIL score shortcut, Credit for you (`Flex by Google Pay`, `Personal loan`), and recent Transaction history.
+- **Money Tab**: Bank balance setup/check, CIBIL score shortcut, Credit for you (`Flex by Suraksha Pay`, `Personal loan`), and recent Transaction history.
 - **You Tab**: Profile (`DARSH VAISHNAV`, `9316491565`), QR code badge, Rewards & Referrals pills, `Set up payment methods 1/3` (`Send money`, `RuPay credit card`, `Pocket money Balance: ₹202`), Credit/debit cards, **Your QR code**, **Pocket money (UPI Circle)** (`You pay for` / `Paying for you` with `alpesh vaishnav`, `₹202 / ₹5,000`, `Resets on 8 Dec`), **Settings**, **Manage Google account**, **Get help**, and **Language** selector.
 - **Interactive Payments & Persistence**: All payments via Pocket Money (UPI Circle) or linked bank accounts, chat messages, CIBIL score checks, and linked payment methods persist in `localStorage`.
 

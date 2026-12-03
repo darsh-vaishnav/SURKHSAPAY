@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Google Pay India — Complete Interactive Clone Logic
+   Suraksha Pay — Interactive Payment App
    ========================================================================== */
 
 (function () {
@@ -37,8 +37,8 @@
       cancelSafe: 'Cancel Payment (Recommended)',
       continueAnyway: 'I Know Them — Continue',
       familyApprovalTitle: 'Trusted Family Approval Required',
-      approveBtn: 'Simulate Approve',
-      rejectBtn: 'Simulate Reject',
+      approveBtn: 'Approve',
+      rejectBtn: 'Reject',
       reportDispute: 'Report / Dispute',
       loginTagline: 'Scam-proof UPI payments for everyone',
       chooseLangLogin: 'Choose Language / भाषा चुनें / ભાષા પસંદ કરો',
@@ -47,15 +47,11 @@
       loginContinue: 'Continue Securely',
       getStartedBtn: 'Get Started',
       enterMobileTitle: 'Verify mobile number',
-      enterMobileSub: 'Create your Kawach UPI account using your bank-linked mobile number.',
-      enterOtpLabel: 'Enter 4-Digit OTP (Demo: 1234)',
+      enterMobileSub: 'Create your Suraksha Pay account using your bank-linked mobile number.',
+      enterOtpLabel: 'Enter 6-digit OTP',
       sendOtpBtn: 'Send OTP',
       verifyCreateBtn: 'Verify OTP &amp; Create Account',
       addBankTitle: 'Add your bank account',
-      consentTitle: 'Verify details &amp; accept terms',
-      consentSub: 'Details fetched from your bank server &amp; live GPS',
-      termsAgreeText: 'I grant permission and agree to Kawach Terms &amp; Conditions to link this bank account, IFSC &amp; frequent GPS location.',
-      agreeLinkBtn: 'Agree &amp; Link Bank Account',
       sendRedBanner: 'Stay away from sending money to strangers'
     },
     'हिन्दी': {
@@ -97,15 +93,11 @@
       loginContinue: 'सुरक्षित आगे बढ़ें',
       getStartedBtn: 'शुरू करें',
       enterMobileTitle: 'मोबाइल नंबर सत्यापित करें',
-      enterMobileSub: 'अपने बैंक से जुड़े मोबाइल नंबर से Kawach UPI खाता बनाएं।',
-      enterOtpLabel: '4 अंकों का OTP दर्ज करें (डेमो: 1234)',
+      enterMobileSub: 'अपने बैंक से जुड़े मोबाइल नंबर से Suraksha Pay खाता बनाएं।',
+      enterOtpLabel: '6 अंकों का OTP दर्ज करें',
       sendOtpBtn: 'OTP भेजें',
       verifyCreateBtn: 'OTP सत्यापित करें और खाता बनाएं',
       addBankTitle: 'अपना बैंक खाता जोड़ें',
-      consentTitle: 'विवरण जांचें और शर्तें स्वीकार करें',
-      consentSub: 'बैंक सर्वर और लाइव GPS से प्राप्त विवरण',
-      termsAgreeText: 'मैं इस बैंक खाते, IFSC और नियमित GPS स्थान को जोड़ने के लिए अनुमति और Kawach नियम व शर्तों से सहमत हूँ।',
-      agreeLinkBtn: 'सहमत हों और बैंक खाता जोड़ें',
       sendRedBanner: 'अनजान लोगों को पैसे भेजने से बचें'
     },
     'ગુજરાતી': {
@@ -147,15 +139,11 @@
       loginContinue: 'સુરક્ષિત રીતે આગળ વધો',
       getStartedBtn: 'શરૂ કરો',
       enterMobileTitle: 'મોબાઇલ નંબર ચકાસો',
-      enterMobileSub: 'તમારા બેંક સાથે જોડાયેલા મોબાઇલ નંબરથી Kawach UPI ખાતું બનાવો.',
-      enterOtpLabel: '4 અંકનો OTP દાખલ કરો (ડેમો: 1234)',
+      enterMobileSub: 'તમારા બેંક સાથે જોડાયેલા મોબાઇલ નંબરથી Suraksha Pay ખાતું બનાવો.',
+      enterOtpLabel: '6 અંકનો OTP દાખલ કરો',
       sendOtpBtn: 'OTP મોકલો',
       verifyCreateBtn: 'OTP ચકાસો અને ખાતું બનાવો',
       addBankTitle: 'તમારું બેંક ખાતું ઉમેરો',
-      consentTitle: 'વિગતો ચકાસો અને શરતો સ્વીકારો',
-      consentSub: 'બેંક સર્વર અને લાઇવ GPS પરથી મેળવેલ વિગતો',
-      termsAgreeText: 'હું આ બેંક ખાતું, IFSC અને નિયમિત GPS સ્થાન જોડવા માટે પરવાનગી અને Kawach નિયમો સાથે સંમત છું.',
-      agreeLinkBtn: 'સંમત થાઓ અને બેંક ખાતું જોડો',
       sendRedBanner: 'અજાણ્યા લોકોને પૈસા મોકલવાથી દૂર રહો'
     }
   };
@@ -198,9 +186,11 @@
       cibilScore: 784,
       appLocked: false,
       familyGuard: {
-        enabled: true,
-        memberName: 'Sunita Sharma',
-        memberPhone: '+91 ••••• •4320',
+        enabled: false,
+        memberName: '',
+        relationship: '',
+        memberPhone: '',
+        memberEmail: '',
         threshold: 5000
       },
       savedBillers: [],
@@ -499,7 +489,7 @@
         {
           id: 'al-1',
           kind: 'shield',
-          title: 'Kawach Shield Active',
+          title: 'Suraksha Pay Shield Active',
           desc: 'Real-time scam detection & verified recipient checks are protecting your UPI.',
           time: 'Active now',
           read: false
@@ -533,6 +523,7 @@
   let searchPlaceholderIdx = 0;
   let cameraStream = null;
   let qrScanTimer = null;
+  let otpResendTimer = null;
   let flashEnabled = false;
 
   function loadState() {
@@ -545,6 +536,8 @@
         }
         if (!parsed.familyGuard) {
           parsed.familyGuard = createDefaultState().familyGuard;
+        } else if (!parsed.familyGuard.relationship || !parsed.familyGuard.memberEmail) {
+          parsed.familyGuard = { ...createDefaultState().familyGuard };
         }
         return parsed;
       }
@@ -1088,9 +1081,8 @@
     }
 
     const activeLang = (state && state.user && state.user.language) || 'English';
-    document.querySelectorAll('[data-login-lang]').forEach((chip) => {
-      chip.classList.toggle('active', chip.dataset.loginLang === activeLang);
-    });
+    const languageSelect = document.getElementById('login-language-select');
+    if (languageSelect) languageSelect.value = activeLang;
     applyLanguage();
   }
 
@@ -1146,7 +1138,7 @@
     stopQrCamera();
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      permLabel.textContent = 'Camera unavailable — use gallery or demo';
+      permLabel.textContent = 'Camera unavailable — use gallery';
       permBtn.classList.remove('hidden');
       return;
     }
@@ -1392,8 +1384,8 @@
               <line x1="27" y1="54" x2="46" y2="54" stroke="#9C9587" stroke-width="2"/>
             </svg>
           </div>
-          <h3>No accounts on Google Pay</h3>
-          <p>You do not have any active bank accounts on Google Pay. To check balance, add an account.</p>
+          <h3>No accounts on Suraksha Pay</h3>
+          <p>You do not have any active bank accounts on Suraksha Pay. To check balance, add an account.</p>
           <button type="button" class="btn-gpay-primary" id="btn-empty-add-bank">Add bank account</button>
         </div>`;
       return;
@@ -1591,7 +1583,7 @@
     `);
 
     document.getElementById('btn-confirm-biller-pay').onclick = () => {
-      const cid = document.getElementById('biller-consumer-input').value.trim() || 'Demo Account';
+      const cid = document.getElementById('biller-consumer-input').value.trim() || 'Account';
       const amt = Number(document.getElementById('biller-amount-input').value) || 499;
       if (!state.savedBillers.some((b) => b.name === billerName)) {
         state.savedBillers.push({ name: billerName, account: cid });
@@ -1801,7 +1793,7 @@
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">
         ${
           tx.disputeRef
-            ? `<div class="golden-rule-callout" style="margin:0;">Dispute logged (${tx.disputeRef}) • Status: Under Kawach review</div>`
+            ? `<div class="golden-rule-callout" style="margin:0;">Dispute logged (${tx.disputeRef}) • Status: Under Suraksha Pay review</div>`
             : `<button type="button" class="btn-danger-glass" id="btn-receipt-report">${t('reportDispute')}</button>`
         }
         <button type="button" class="btn-gpay-primary full-width" id="btn-close-receipt">Done</button>
@@ -1870,7 +1862,7 @@
           <div style="width:52px;height:52px;border-radius:50%;background:rgba(223,194,135,0.18);border:1px solid #dfc287;color:#dfc287;font-size:24px;display:inline-flex;align-items:center;justify-content:center;">✓</div>
           <h3 class="sheet-title" style="margin-top:12px;">Report Filed</h3>
           <p class="sheet-sub">Complaint Reference: <strong style="color:#dfc287;">${ref}</strong></p>
-          <p style="font-size:13px;color:#9c9587;margin-bottom:16px;">Reason: ${selectedReason}. Kawach &amp; UPI dispute protection will track this transaction.</p>
+          <p style="font-size:13px;color:#9c9587;margin-bottom:16px;">Reason: ${selectedReason}. Suraksha Pay and UPI dispute protection will track this transaction.</p>
           <button type="button" class="btn-gpay-primary full-width" id="btn-dispute-ok">Done</button>
         </div>
       `);
@@ -1969,7 +1961,7 @@
     return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
 
-  // 10. Unified Kawach Payment Flow (Recipient Confirm -> Scam Check -> Family Guard -> Pay)
+  // 10. Unified Suraksha Pay Payment Flow (Recipient Confirm -> Scam Check -> Family Guard -> Pay)
   function inferBankFromUpi(upi) {
     const u = (upi || '').toLowerCase();
     if (u.includes('okicici')) return 'ICICI Bank';
@@ -2015,17 +2007,6 @@
       isHighRisk: isCollectRequest || isUnknownQr || Boolean(kyc && kyc.locationMismatch) || badUpiTerms.some((t) => upiLower.includes(t)) || badNoteTerms.some((t) => noteLower.includes(t)),
       reasons
     };
-  }
-
-  function openCollectRequestDemo() {
-    openPaymentConfirmSheet({
-      recipientName: 'Cashback Support Desk',
-      recipientUpi: 'cashback.claim@ybl',
-      presetAmount: 2500,
-      presetPurpose: 'Pay ₹2,500 to receive ₹15,000 cashback',
-      isCollectRequest: true,
-      forceUnknown: true
-    });
   }
 
   function openPaymentConfirmSheet({ recipientName, recipientUpi, contactId, presetAmount, presetPurpose, isUnknownQr, isCollectRequest, forceUnknown }) {
@@ -2192,7 +2173,7 @@
       state.alerts.unshift({
         id: 'al-' + Date.now(),
         kind: 'shield',
-        title: `Kawach blocked risky payment (${formatINR(payload.amt)})`,
+        title: `Suraksha Pay blocked risky payment (${formatINR(payload.amt)})`,
         desc: `Safely cancelled payment to ${payload.recipientName}`,
         time: 'Just now',
         read: false
@@ -2200,7 +2181,7 @@
       saveState();
       renderHomeTab();
       closeSheet();
-      showToast('Payment cancelled safely by Kawach');
+      showToast('Payment cancelled safely by Suraksha Pay');
     };
 
     document.getElementById('btn-scam-override').onclick = () => {
@@ -2210,8 +2191,12 @@
 
   function continueAfterRiskCheck(payload, risk) {
     const fg = state.familyGuard;
-    const needsFamilyApproval =
-      fg && fg.enabled && (payload.amt > fg.threshold || (!payload.isSaved && payload.amt >= 1000) || (risk && risk.isHighRisk));
+    if (payload.amt > 5000 && (!fg || !fg.enabled)) {
+      openFamilyGuardSettingsSheet();
+      showToast('Add your primary trusted person before sending over ₹5,000');
+      return;
+    }
+    const needsFamilyApproval = fg && fg.enabled && payload.amt > 5000;
 
     if (needsFamilyApproval) {
       openFamilyApprovalSheet(payload);
@@ -2225,7 +2210,7 @@
     openSheet(`
       <div class="family-guard-banner">
         <strong>🛡️ ${t('familyApprovalTitle')}</strong>
-        <p>Payments above ${formatINR(fg.threshold)} or unusual transfers need approval from your trusted family member <strong>${fg.memberName}</strong> (${fg.memberPhone}).</p>
+      <p>Payments above ₹5,000 are held until your primary trusted member <strong>${fg.memberName}</strong> (${fg.relationship}) approves them at ${fg.memberPhone} / ${fg.memberEmail}.</p>
       </div>
 
       <div style="background:#17161b;border:1px solid rgba(212,180,117,0.24);border-radius:16px;padding:14px;font-size:13.5px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
@@ -2235,7 +2220,7 @@
         <div style="display:flex;justify-content:space-between;"><span style="color:#9c9587;">Status</span><strong style="color:#dfc287;">Waiting for ${fg.memberName}…</strong></div>
       </div>
 
-      <p style="font-size:12px;color:#9c9587;text-align:center;margin-bottom:10px;">Demo Approver Controls (${fg.memberName}):</p>
+      <p style="font-size:12px;color:#9c9587;text-align:center;margin-bottom:10px;">Approval request sent to ${fg.memberName}. Payment stays pending until approved.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <button type="button" class="btn-danger-glass" id="btn-family-reject">${t('rejectBtn')}</button>
         <button type="button" class="btn-gpay-primary" id="btn-family-approve">${t('approveBtn')}</button>
@@ -2266,28 +2251,36 @@
   function openFamilyGuardSettingsSheet() {
     const fg = state.familyGuard;
     openSheet(`
-      <h3 class="sheet-title">Trusted Family Guard</h3>
-      <p class="sheet-sub">Requires a family member's approval for large or unusual payments</p>
+      <h3 class="sheet-title">Primary trusted person</h3>
+      <p class="sheet-sub">Payments above ₹5,000 wait for this person’s approval before money leaves your account.</p>
       <div class="gpay-form">
         <div class="gpay-field">
-          <label>Trusted family member</label>
-          <input type="text" id="fg-member-name" value="${fg.memberName}" />
+          <label>Trusted person’s name</label>
+          <input type="text" id="fg-member-name" value="${fg.memberName || ''}" placeholder="Full name" />
         </div>
         <div class="gpay-field">
-          <label>Approval limit (₹)</label>
-          <input type="number" id="fg-threshold" value="${fg.threshold}" min="500" />
+          <label>Relationship</label>
+          <input type="text" id="fg-relationship" value="${fg.relationship || ''}" placeholder="e.g. Parent, spouse, sibling" />
         </div>
-        <label style="display:flex;align-items:center;gap:10px;font-size:14px;color:#f5efe0;">
-          <input type="checkbox" id="fg-enabled" ${fg.enabled ? 'checked' : ''} style="width:18px;height:18px;accent-color:#dfc287;" />
-          <span>Enable Trusted Family Approval</span>
-        </label>
+        <div class="gpay-field">
+          <label>Contact number</label>
+          <input type="tel" id="fg-member-phone" value="${fg.memberPhone || ''}" placeholder="10-digit mobile number" />
+        </div>
+        <div class="gpay-field">
+          <label>Email</label>
+          <input type="email" id="fg-member-email" value="${fg.memberEmail || ''}" placeholder="name@example.com" />
+        </div>
+        <p class="helper-caption">Approval threshold: ₹5,000</p>
         <button type="button" class="btn-gpay-primary full-width" id="btn-save-fg">Save settings</button>
       </div>
     `);
     document.getElementById('btn-save-fg').onclick = () => {
-      state.familyGuard.memberName = document.getElementById('fg-member-name').value.trim() || 'Sunita Sharma';
-      state.familyGuard.threshold = Number(document.getElementById('fg-threshold').value) || 5000;
-      state.familyGuard.enabled = document.getElementById('fg-enabled').checked;
+      state.familyGuard.memberName = document.getElementById('fg-member-name').value.trim();
+      state.familyGuard.relationship = document.getElementById('fg-relationship').value.trim();
+      state.familyGuard.memberPhone = document.getElementById('fg-member-phone').value.trim();
+      state.familyGuard.memberEmail = document.getElementById('fg-member-email').value.trim();
+      state.familyGuard.threshold = 5000;
+      state.familyGuard.enabled = Boolean(state.familyGuard.memberName && state.familyGuard.relationship && state.familyGuard.memberPhone && state.familyGuard.memberEmail);
       saveState();
       closeSheet();
       renderAllTabs();
@@ -2306,7 +2299,6 @@
       <div style="text-align:center;padding:8px 0;">
         <small style="color:#9c9587;font-weight:600;">${bank.name} ••${bank.last4}</small>
         <h3 class="sheet-title" style="margin-top:6px;">ENTER 4-DIGIT UPI PIN</h3>
-        <p class="sheet-sub">Demo PIN: 1234 (or any 4 digits)</p>
         <input type="password" id="upi-pin-input" maxlength="4" inputmode="numeric" placeholder="••••"
           style="width:160px;height:48px;text-align:center;font-size:26px;letter-spacing:8px;background:#1c1b20;color:#dfc287;border:1.5px solid #dfc287;border-radius:12px;margin:8px auto 16px;display:block;outline:none;" />
         <button type="button" class="btn-gpay-primary full-width" id="btn-submit-upi-pin">Confirm</button>
@@ -2464,7 +2456,7 @@
         <h3 class="sheet-title" style="margin:0;">Alerts &amp; notifications</h3>
         <button type="button" class="text-btn-blue" id="btn-clear-alerts">Mark all read</button>
       </div>
-      <p class="sheet-sub">Kawach security &amp; UPI payment updates</p>
+      <p class="sheet-sub">Suraksha Pay security &amp; UPI payment updates</p>
       <div>${itemsHtml}</div>
     `);
 
@@ -2487,7 +2479,7 @@
         if (btn.dataset.alertAction === 'payment') {
           openAction('transactions');
         } else {
-          showToast('Kawach protection is active on all transactions');
+          showToast('Suraksha Pay protection is active on all transactions');
         }
       };
     });
@@ -2496,7 +2488,7 @@
   function openHelpSheet() {
     openSheet(`
       <h3 class="sheet-title">Get help</h3>
-      <p class="sheet-sub">24/7 Kawach UPI scam &amp; payment support</p>
+      <p class="sheet-sub">24/7 Suraksha Pay UPI scam &amp; payment support</p>
       <button type="button" class="sheet-option-btn" data-toast-msg="Open Transaction History and tap Report on any payment"><span>Report a payment issue</span><span>›</span></button>
       <button type="button" class="sheet-option-btn" data-toast-msg="Golden Rule: Never pay or enter PIN to receive money"><span>UPI Scam Safety Guide</span><span>›</span></button>
       <button type="button" class="sheet-option-btn" data-toast-msg="Cybercrime Helpline: 1930 • UPI Support: 1800-419-0157"><span>Contact helpline (1930)</span><span>›</span></button>
@@ -2549,14 +2541,18 @@
 
   function initEvents() {
     // Intro -> Mobile OTP -> Bank Server & GPS KYC Consent Onboarding
-    document.querySelectorAll('[data-login-lang]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        state.user.language = chip.dataset.loginLang;
+    const languageNames = ['English','हिन्दी','অসমীয়া','বাংলা','ગુજરાતી','ಕನ್ನಡ','कोंकणी','മലയാളം','मैथिली','मराठी','नेपाली','ଓଡ଼ିଆ','ਪੰਜਾਬੀ','संस्कृतम्','سنڌي','தமிழ்','తెలుగు','اردو','बोडो','डोगरी','मणिपुरी','संथाली'];
+    const languageSelect = document.getElementById('login-language-select');
+    if (languageSelect) {
+      languageSelect.innerHTML = languageNames.map((name) => `<option value="${name}">${name}</option>`).join('');
+      languageSelect.value = state.user.language || 'English';
+      languageSelect.addEventListener('change', () => {
+        state.user.language = languageSelect.value;
         saveState();
         syncAuthScreen();
         renderAllTabs();
       });
-    });
+    }
 
     const startBtn = document.getElementById('btn-onboard-start');
     if (startBtn) {
@@ -2594,11 +2590,12 @@
         }
         mobileErr.classList.add('hidden');
         otpPanel.classList.remove('hidden');
-        document.getElementById('onboard-otp-sent-msg').textContent = `OTP sent to +91 ${phone} • Demo OTP: 1234`;
-        document.getElementById('onboard-otp-input').value = '1234';
+        document.getElementById('onboard-otp-sent-msg').textContent = `OTP sent to +91 ${phone}`;
+        document.getElementById('onboard-otp-input').value = '';
         sendOtpBtn.classList.add('hidden');
         verifyOtpBtn.classList.remove('hidden');
-        showToast('OTP sent to +91 ' + phone + ' (Demo: 1234)');
+        showToast('OTP sent to +91 ' + phone);
+        startOtpResendTimer(phone);
       });
     }
 
@@ -2606,8 +2603,8 @@
       verifyOtpBtn.addEventListener('click', () => {
         const phone = (document.getElementById('onboard-phone-input').value || '').replace(/\D/g, '');
         const otp = (document.getElementById('onboard-otp-input').value || '').replace(/\D/g, '');
-        if (phone.length !== 10 || otp.length !== 4) {
-          mobileErr.textContent = 'Enter a valid 10-digit number and 4-digit OTP.';
+        if (phone.length !== 10 || otp.length !== 6) {
+          mobileErr.textContent = 'Enter a valid 10-digit number and 6-digit OTP.';
           mobileErr.classList.remove('hidden');
           return;
         }
@@ -2658,8 +2655,6 @@
           bankBranchLocation: pendingBankKyc.bankBranchLocation,
           frequentGpsLocation: pendingBankKyc.frequentGpsLocation
         });
-        document.getElementById('onboard-terms-check').checked = false;
-        document.getElementById('onboard-terms-error').classList.add('hidden');
         document.getElementById('onboard-bank-loading').classList.add('hidden');
         document.getElementById('onboard-bank-kyc').classList.remove('hidden');
       });
@@ -2668,16 +2663,9 @@
     const agreeLinkBtn = document.getElementById('btn-onboard-agree-link');
     if (agreeLinkBtn) {
       agreeLinkBtn.addEventListener('click', () => {
-        const termsChecked = document.getElementById('onboard-terms-check').checked;
-        const termsErr = document.getElementById('onboard-terms-error');
-        if (!termsChecked || !pendingBankKyc) {
-          termsErr.textContent = 'Please agree to the Terms & Conditions to link your bank account.';
-          termsErr.classList.remove('hidden');
-          return;
-        }
-        termsErr.classList.add('hidden');
+        if (!pendingBankKyc) return;
 
-        const cleanHandle = pendingBankKyc.holderName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '') || 'kawach.user';
+        const cleanHandle = pendingBankKyc.holderName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '') || 'suraksha.user';
         state.user.name = pendingBankKyc.holderName;
         state.user.email = `${cleanHandle}@gmail.com`;
         state.user.upiId = `${cleanHandle}@${pendingBankKyc.bank.short.toLowerCase()}upi`;
@@ -2701,7 +2689,7 @@
         syncAuthScreen();
         renderAllTabs();
         switchTab('home');
-        showToast(`${pendingBankKyc.bank.short} linked & GPS synced to Kawach Server`);
+        showToast(`${pendingBankKyc.bank.short} linked successfully`);
       });
     }
 
@@ -2922,56 +2910,10 @@
         });
       }
     });
-    document.querySelectorAll('[data-sim-qr]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        closeTopSubscreen();
-        if (btn.dataset.simQr === 'merchant') {
-          openPaymentConfirmSheet({
-            recipientName: 'GUJARAT STATE ROAD TRANSPORT CORPORATION',
-            recipientUpi: 'gsrtc.ticket@okicici',
-            contactId: 'gsrtc',
-            presetAmount: 412
-          });
-        } else if (btn.dataset.simQr === 'scam') {
-          openPaymentConfirmSheet({
-            recipientName: 'Prize Claim QR Desk',
-            recipientUpi: 'lucky.prize99@ybl',
-            presetAmount: 1999,
-            presetPurpose: 'Scan QR to receive cashback',
-            isUnknownQr: true,
-            forceUnknown: true
-          });
-        } else {
-          openPaymentConfirmSheet({
-            recipientName: 'Chitt Hirpara',
-            recipientUpi: 'chitt.hirpara@okaxis',
-            contactId: 'chitt'
-          });
-        }
-      });
-    });
-
-    // Pay anyone search & Kawach safety test chips
+    // Pay anyone search
     document.getElementById('input-pay-anyone').addEventListener('input', (e) => {
       renderPayAnyone(e.target.value);
     });
-    document.querySelectorAll('[data-test-upi]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const upi = btn.dataset.testUpi;
-        openPaymentConfirmSheet({
-          recipientName: upi.includes('kyc') ? 'KYC Reward Helpdesk' : 'Unknown Seller',
-          recipientUpi: upi,
-          presetAmount: upi.includes('kyc') ? 1500 : 800,
-          presetPurpose: upi.includes('kyc') ? 'KYC verification fee' : '',
-          forceUnknown: true
-        });
-      });
-    });
-    const collectBtn = document.getElementById('btn-demo-collect-req');
-    if (collectBtn) {
-      collectBtn.addEventListener('click', () => openCollectRequestDemo());
-    }
-
     // Bank transfer form
     document.getElementById('btn-search-ifsc').addEventListener('click', () => {
       document.getElementById('bt-ifsc').value = 'SBIN0001234';
@@ -3191,9 +3133,9 @@
 
     // Rewards / Referrals
     document.getElementById('btn-voucher-tshirt').addEventListener('click', () => showToast('This reward voucher has expired'));
-    document.getElementById('btn-refer-now').addEventListener('click', () => showToast('Referral link copied: g.co/payinvite/kawach21'));
+    document.getElementById('btn-refer-now').addEventListener('click', () => showToast('Suraksha Pay referral link copied'));
     document.getElementById('btn-invite-new').addEventListener('click', () => showToast('Invite link copied — Earn ₹121 on friend’s 1st payment'));
-    document.getElementById('btn-welcome-back').addEventListener('click', () => showToast('Earn ₹21 when inactive friends pay via Kawach UPI'));
+    document.getElementById('btn-welcome-back').addEventListener('click', () => showToast('Earn ₹21 when inactive friends pay via Suraksha Pay'));
     document.getElementById('btn-refer-rules').addEventListener('click', () => showToast('Max 100 referral rewards per financial year'));
     document.getElementById('btn-refer-faq').addEventListener('click', () => showToast('Rewards arrive within 7 days of qualifying UPI payment'));
 
@@ -3227,7 +3169,7 @@
         } else if (key === 'privacy') {
           showToast('Screen lock & UPI data privacy active');
         } else if (key === 'about') {
-          showToast('Google Pay India • Version 240.1');
+          showToast('Suraksha Pay');
         } else if (key === 'help') {
           openHelpSheet();
         } else if (key === 'lock-app') {
@@ -3236,8 +3178,8 @@
           showToast(state.appLocked ? 'App lock enabled (Screen lock / PIN)' : 'App lock turned off');
         } else if (key === 'sign-out') {
           openSheet(`
-            <h3 class="sheet-title">Sign out or reset demo?</h3>
-            <p class="sheet-sub">This restores all balances, banks, and transactions to the initial state.</p>
+            <h3 class="sheet-title">Sign out or reset app?</h3>
+            <p class="sheet-sub">This restores balances, banks, and transactions to their initial state.</p>
             <div style="display:flex;gap:10px;">
               <button type="button" class="btn-gpay-outline" style="flex:1;" onclick="document.getElementById('sheet-backdrop').click()">Cancel</button>
               <button type="button" class="btn-gpay-primary" style="flex:1;" id="btn-confirm-reset">Reset app</button>
@@ -3264,6 +3206,35 @@
         }
       });
     });
+  }
+
+  function startOtpResendTimer(phone) {
+    const resend = document.getElementById('btn-onboard-resend-otp');
+    const countdown = document.getElementById('otp-resend-countdown');
+    if (!resend || !countdown) return;
+    clearInterval(otpResendTimer);
+    resend.disabled = true;
+    resend.classList.remove('hidden');
+    let seconds = 30;
+    countdown.textContent = `${seconds}s`;
+    otpResendTimer = setInterval(() => {
+      seconds -= 1;
+      countdown.textContent = `${seconds}s`;
+      if (seconds <= 0) {
+        clearInterval(otpResendTimer);
+        resend.disabled = false;
+        countdown.textContent = '';
+        resend.textContent = 'Resend OTP';
+      }
+    }, 1000);
+    resend.onclick = () => {
+      if (resend.disabled) return;
+      document.getElementById('onboard-otp-sent-msg').textContent = `OTP sent to +91 ${phone}`;
+      document.getElementById('onboard-otp-input').value = '';
+      resend.textContent = 'Resend OTP ';
+      startOtpResendTimer(phone);
+      showToast('OTP sent to +91 ' + phone);
+    };
   }
 
   // Boot
