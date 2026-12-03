@@ -22,71 +22,68 @@
         <section class="tab-view active" id="tab-home" aria-label="Home">
           <!-- Sticky Search Header -->
           <header class="home-topbar" id="home-topbar">
-            <button type="button" class="profile-avatar-btn" id="btn-home-avatar" aria-label="Profile">D</button>
             <button type="button" class="home-search-pill" id="btn-open-global-search" aria-label="Pay friends and merchants">
-              <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="7"></circle>
                 <path d="m20 20-3.5-3.5"></path>
               </svg>
               <span class="search-cycle-text" id="home-search-placeholder">Pay friends and merchants</span>
             </button>
+            <button type="button" class="modern-menu-btn" id="btn-home-menu" aria-label="Menu">
+              <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="2.2" stroke-linecap="round">
+                <line x1="4" y1="8.5" x2="20" y2="8.5"></line>
+                <line x1="10" y1="15.5" x2="20" y2="15.5"></line>
+              </svg>
+            </button>
             <button type="button" class="notif-bell-btn" id="btn-home-alerts" aria-label="Notifications and alerts">
-              <svg class="icon-22" viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                 <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
               </svg>
               <span class="notif-dot" id="alerts-unread-dot" aria-hidden="true"></span>
             </button>
+            <button type="button" class="profile-avatar-btn" id="btn-home-avatar" aria-label="Profile">D</button>
           </header>
 
           <!-- Scrollable Home Body -->
           <div class="tab-scroll" id="home-scroll">
-            <!-- Kawach Motto & Setup Hero Banner -->
+            <!-- Kawach Hero Banner -->
             <div class="home-hero kawach-hero" id="home-hero">
-              <div class="home-hero-copy">
-                <div class="kawach-badge">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    <path d="m9 12 2 2 4-4"></path>
-                  </svg>
-                  <span>SECURED BY KAWACH</span>
-                </div>
-                <h1 id="hero-title">Pay Boldly.<br/>Protected by Kawach.</h1>
-                <p id="hero-subtitle">Every rupee guarded with verified names &amp; instant scam alerts.</p>
-                <div class="hero-cta-row">
-                  <button type="button" class="btn-gpay-primary" id="btn-hero-add-bank">Add bank account</button>
-                </div>
-              </div>
-              <!-- Kawach Shield Vector Illustration -->
-              <div class="home-hero-art kawach-hero-art" aria-hidden="true">
-                <svg viewBox="0 0 160 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="92" cy="76" r="56" fill="#D3E3FD" opacity="0.55"/>
-                  <circle cx="92" cy="76" r="40" fill="#C2E7FF" opacity="0.7"/>
-                  <path d="M92 22L48 39V72C48 101.5 66.8 128.2 92 136C117.2 128.2 136 101.5 136 72V39L92 22Z" fill="url(#kawachShieldGrad)"/>
-                  <path d="M92 31L56 45V71.5C56 96.2 71.4 118.7 92 125.6C112.6 118.7 128 96.2 128 71.5V45L92 31Z" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
-                  <path d="M77 60H107M77 70H103M84 60C91.5 60 97 64.5 97 71.2C97 77.9 91.5 82.5 84 82.5H77L99 104" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <circle cx="126" cy="108" r="17" fill="#146C2E" stroke="#FFFFFF" stroke-width="3.5"/>
-                  <path d="M119 108L124 113L134 103" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <div class="kawach-center-logo" aria-label="Kawach logo">
+                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="60" cy="60" r="54" stroke="rgba(223, 194, 135, 0.22)" stroke-width="1" fill="rgba(223, 194, 135, 0.06)"/>
+                  <circle cx="60" cy="60" r="42" stroke="rgba(223, 194, 135, 0.35)" stroke-width="1" fill="rgba(223, 194, 135, 0.08)"/>
+                  <path d="M60 14L23 28.5V57.5C23 82.8 39 105.7 60 112.5C81 105.7 97 82.8 97 57.5V28.5L60 14Z" fill="url(#kawachShieldGrad)" stroke="#DFC287" stroke-width="2"/>
+                  <path d="M60 22L30 34V57C30 78.2 43 97.4 60 103.5C77 97.4 90 78.2 90 57V34L60 22Z" stroke="rgba(223, 194, 135, 0.35)" stroke-width="1.4"/>
+                  <path d="M47 47H73M47 55.5H69.5M53 47C59.5 47 64 50.8 64 56.5C64 62.2 59.5 66 53 66H47L66 84" stroke="#EFE0B9" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="88" cy="88" r="14" fill="url(#kawachGoldBadge)" stroke="#0E0E10" stroke-width="3"/>
+                  <path d="M82 88L86.2 92.2L94.5 84" stroke="#0E0E10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
                   <defs>
-                    <linearGradient id="kawachShieldGrad" x1="48" y1="22" x2="136" y2="136" gradientUnits="userSpaceOnUse">
-                      <stop stop-color="#0B57D0"/>
-                      <stop offset="1" stop-color="#0842A0"/>
+                    <linearGradient id="kawachShieldGrad" x1="23" y1="14" x2="97" y2="112.5" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#26221A"/>
+                      <stop offset="1" stop-color="#111013"/>
+                    </linearGradient>
+                    <linearGradient id="kawachGoldBadge" x1="74" y1="74" x2="102" y2="102" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#EFE0B9"/>
+                      <stop offset="1" stop-color="#C49B52"/>
                     </linearGradient>
                   </defs>
                 </svg>
               </div>
+              <div class="hero-cta-bottom-center">
+                <button type="button" class="btn-gpay-primary" id="btn-hero-add-bank">Add bank account</button>
+              </div>
             </div>
 
-            <!-- 4 Quick Action Tiles -->
+            <!-- 4 Round Quick Action Buttons -->
             <div class="qa-row">
               <button type="button" class="qa-item" data-action="scan-qr">
                 <div class="qa-box">
                   <svg viewBox="0 0 24 24" fill="none" stroke="#001D35" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
-                    <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
-                    <path d="M20 16v2a2 2 0 0 1-2 2h-2"/>
-                    <path d="M8 20H6a2 2 0 0 1-2-2v-2"/>
-                    <line x1="7" y1="12" x2="17" y2="12"/>
+                    <rect x="4" y="4" width="6" height="6" rx="1"/>
+                    <rect x="14" y="4" width="6" height="6" rx="1"/>
+                    <rect x="4" y="14" width="6" height="6" rx="1"/>
+                    <path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>
                   </svg>
                 </div>
                 <span>Scan any<br/>QR code</span>
@@ -95,10 +92,9 @@
               <button type="button" class="qa-item" data-action="pay-anyone">
                 <div class="qa-box">
                   <svg viewBox="0 0 24 24" fill="none" stroke="#001D35" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="6" y="3" width="12" height="18" rx="2.5"/>
-                    <circle cx="12" cy="9.5" r="2.2"/>
-                    <path d="M9 15c.7-1.4 1.8-2 3-2s2.3.6 3 2"/>
-                    <path d="M10.5 18h3"/>
+                    <circle cx="9.5" cy="7.5" r="3.2"/>
+                    <path d="M3.5 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/>
+                    <path d="M17.5 8h4M17.5 11h3.2M18.5 8c1.3 0 2.2.8 2.2 1.9 0 1.1-.9 1.9-2.2 1.9h-1l2.8 3.2"/>
                   </svg>
                 </div>
                 <span>Pay<br/>anyone</span>
@@ -107,10 +103,10 @@
               <button type="button" class="qa-item" data-action="bank-transfer">
                 <div class="qa-box">
                   <svg viewBox="0 0 24 24" fill="none" stroke="#001D35" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 9.5L12 4l9 5.5"/>
-                    <path d="M5 19h14"/>
-                    <path d="M7 10v6M12 10v6M17 10v6"/>
-                    <path d="M3 21h18"/>
+                    <path d="M3 8.5L12 3.5l9 5H3z"/>
+                    <path d="M5 10.5v5.5M9.5 10.5v5.5M14.5 10.5v5.5M19 10.5v5.5"/>
+                    <path d="M3.5 17.5h17"/>
+                    <path d="M7 20.5h10M15 19l2 1.5-2 1.5"/>
                   </svg>
                 </div>
                 <span>Bank<br/>transfer</span>
@@ -119,18 +115,18 @@
               <button type="button" class="qa-item" data-action="mobile-recharge">
                 <div class="qa-box">
                   <svg viewBox="0 0 24 24" fill="none" stroke="#001D35" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="7" y="2.5" width="10" height="19" rx="2"/>
-                    <line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/>
-                    <path d="M12 7v5m-2-3h4"/>
+                    <rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/>
+                    <path d="M12.5 7.5 10 12h4l-2.5 4.5"/>
+                    <line x1="10.5" y1="19" x2="13.5" y2="19"/>
                   </svg>
                 </div>
                 <span>Mobile<br/>recharge</span>
               </button>
             </div>
 
-            <!-- Horizontal Quick Status Pills -->
-            <div class="status-pills-strip" id="status-pills-strip">
-              <button type="button" class="status-pill" id="pill-bank-balance" data-action="check-balance">
+            <!-- Bento Grid: Bank Balance + Rewards (Left) & Transactions Rectangle (Right) -->
+            <div class="status-bento-grid" id="status-pills-strip">
+              <button type="button" class="status-pill status-pill-compact" id="pill-bank-balance" data-action="check-balance">
                 <span class="status-pill-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 9.5L12 4l9 5.5"/>
@@ -144,23 +140,9 @@
                 </span>
               </button>
 
-              <button type="button" class="status-pill" id="pill-transactions" data-action="transactions">
-                <span class="status-pill-icon status-pill-green">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#146C2E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                    <path d="M3 3v5h5"/>
-                    <path d="M12 7v5l3 2"/>
-                  </svg>
-                </span>
-                <span class="status-pill-copy">
-                  <strong>Transactions</strong>
-                  <small>See all</small>
-                </span>
-              </button>
-
-              <button type="button" class="status-pill" id="pill-rewards" data-action="rewards">
+              <button type="button" class="status-pill status-pill-compact" id="pill-rewards" data-action="rewards">
                 <span class="status-pill-icon status-pill-amber">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#B06000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
                     <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
                     <path d="M4 22h16"/>
@@ -174,22 +156,31 @@
                   <small id="home-rewards-subtext">₹0</small>
                 </span>
               </button>
+
+              <button type="button" class="status-pill status-pill-big-rect" id="pill-transactions" data-action="transactions">
+                <div class="txn-rect-top">
+                  <span class="status-pill-icon status-pill-green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#6DD58C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                      <path d="M3 3v5h5"/>
+                      <path d="M12 7v5l3 2"/>
+                    </svg>
+                  </span>
+                  <span class="txn-rect-seeall">See all ›</span>
+                </div>
+                <div class="txn-rect-main">
+                  <strong>Transactions</strong>
+                  <small id="home-txn-latest">Latest: GSRTC • ₹412</small>
+                </div>
+              </button>
             </div>
 
-            <!-- Send Money Contacts Grid -->
-            <section class="home-section">
-              <h2 class="section-heading">Send money</h2>
-              <div class="people-grid" id="home-people-grid">
-                <!-- Populated dynamically by script.js -->
-              </div>
-            </section>
-
-            <!-- Bills & Recharges Section -->
+            <!-- Bills & Recharges (Most Used) -->
             <section class="home-section">
               <div class="section-head-row">
                 <div>
                   <h2 class="section-heading">Bills &amp; recharges</h2>
-                  <p class="section-subheading">Get reminders and pay on time</p>
+                  <p class="section-subheading">Quick utility &amp; card payments</p>
                 </div>
                 <button type="button" class="link-chevron-btn" data-action="manage-bills">
                   Manage
@@ -199,128 +190,61 @@
               <div class="circle-grid-4">
                 <button type="button" class="circle-service-btn" data-action="mobile-recharge">
                   <span class="circle-icon-bg">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/><path d="M12 8v4m-1.5-2h3"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/><path d="M12 8v4m-1.5-2h3"/></svg>
                   </span>
                   <span>Mobile<br/>recharge</span>
                 </button>
-                <button type="button" class="circle-service-btn" data-biller="dth">
-                  <span class="circle-icon-bg">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
-                  </span>
-                  <span>DTH / Cable<br/>TV</span>
-                </button>
                 <button type="button" class="circle-service-btn" data-biller="electricity">
                   <span class="circle-icon-bg">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
                   </span>
                   <span>Electricity</span>
                 </button>
                 <button type="button" class="circle-service-btn" data-biller="fastag">
                   <span class="circle-icon-bg">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M6 12h12"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M6 12h12"/></svg>
                   </span>
                   <span>FASTag<br/>recharge</span>
                 </button>
-                <button type="button" class="circle-service-btn" data-biller="postpaid">
-                  <span class="circle-icon-bg">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 7h4M10 11h4M11 18h2"/></svg>
-                  </span>
-                  <span>Postpaid<br/>mobile</span>
-                </button>
-                <button type="button" class="circle-service-btn" data-biller="broadband">
-                  <span class="circle-icon-bg">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="14" width="16" height="5" rx="1.5"/><path d="M8 14v-3M16 14v-3M12 10a4 4 0 0 1 4-4M12 10a4 4 0 0 0-4-4"/><circle cx="16.5" cy="16.5" r=".7" fill="#0B57D0"/></svg>
-                  </span>
-                  <span>Broadband /<br/>Landline</span>
-                </button>
-                <button type="button" class="circle-service-btn" data-action="google-play">
-                  <span class="circle-icon-bg">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                  </span>
-                  <span>Google Play</span>
-                </button>
                 <button type="button" class="circle-service-btn" data-biller="creditcards">
                   <span class="circle-icon-bg">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg>
                   </span>
                   <span>Credit cards</span>
                 </button>
               </div>
             </section>
 
-            <!-- Credit Cards & Loans -->
+            <!-- Frequent Shortcuts -->
             <section class="home-section">
-              <h2 class="section-heading">Credit cards &amp; loans</h2>
-              <div class="circle-grid-4">
-                <button type="button" class="circle-service-btn" data-action="cibil">
-                  <span class="circle-icon-bg circle-bg-grey">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l3.5-4.5"/><path d="M4.93 17a8 8 0 1 1 14.14 0"/><circle cx="12" cy="15" r="1.3" fill="#0B57D0"/></svg>
+              <div class="home-shortcuts-row">
+                <button type="button" class="glass-shortcut-card" data-action="pocket-money">
+                  <span class="status-pill-icon status-pill-green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#6DD58C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>
                   </span>
-                  <span>CIBIL score</span>
+                  <span class="shortcut-copy">
+                    <strong>Pocket money</strong>
+                    <small>UPI Circle</small>
+                  </span>
                 </button>
-                <button type="button" class="circle-service-btn" data-action="personal-loan">
-                  <span class="circle-icon-bg circle-bg-grey">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3H9l1.5 3h3L15 3z"/><path d="M6 14c0-4 2.5-7 6-7s6 3 6 7a6 6 0 0 1-12 0z"/><path d="M10.5 12h3m-3 2.5h2.5l-2 2.5"/></svg>
+                <button type="button" class="glass-shortcut-card" data-action="your-qr">
+                  <span class="status-pill-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>
                   </span>
-                  <span>Personal<br/>loan</span>
-                </button>
-                <button type="button" class="circle-service-btn" data-action="flex-card">
-                  <span class="circle-icon-bg circle-bg-grey">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 14.5h3"/></svg>
+                  <span class="shortcut-copy">
+                    <strong>Your QR code</strong>
+                    <small>Receive money</small>
                   </span>
-                  <span>Flex credit<br/>card</span>
                 </button>
               </div>
             </section>
 
-            <!-- Offers & Rewards -->
+            <!-- Trusted Persons (Bottom of Home Page) -->
             <section class="home-section">
-              <h2 class="section-heading">Offers &amp; rewards</h2>
-              <div class="circle-grid-4">
-                <button type="button" class="circle-service-btn" data-action="rewards">
-                  <span class="circle-icon-bg circle-pastel-yellow">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#B06000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M12 15v7"/></svg>
-                  </span>
-                  <span>Rewards</span>
-                </button>
-                <button type="button" class="circle-service-btn" data-action="offers">
-                  <span class="circle-icon-bg circle-pastel-pink">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#C5221F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2" fill="#C5221F"/></svg>
-                  </span>
-                  <span>Offers</span>
-                </button>
-                <button type="button" class="circle-service-btn" data-action="referrals">
-                  <span class="circle-icon-bg circle-pastel-blue">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-                  </span>
-                  <span>Referrals</span>
-                </button>
-                <button type="button" class="circle-service-btn" data-action="pocket-offer">
-                  <span class="circle-icon-bg circle-pastel-green">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#146C2E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>
-                  </span>
-                  <span>Pocket<br/>money</span>
-                </button>
+              <h2 class="section-heading">Trusted persons</h2>
+              <div class="people-grid" id="home-people-grid">
+                <!-- Populated dynamically by script.js -->
               </div>
-            </section>
-
-            <!-- Manage Your Money -->
-            <section class="home-section manage-money-section">
-              <h2 class="section-heading">Manage your money</h2>
-              <button type="button" class="manage-row-btn" id="btn-manage-history">
-                <span class="manage-row-left">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-                  <span>See transaction history</span>
-                </span>
-                <svg class="chevron-right" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-              </button>
-              <button type="button" class="manage-row-btn" id="btn-manage-balance">
-                <span class="manage-row-left">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 19h14"/><path d="M7 10v6M12 10v6M17 10v6"/></svg>
-                  <span>Check bank balance</span>
-                </span>
-                <svg class="chevron-right" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-              </button>
             </section>
 
             <div class="bottom-nav-spacer"></div>

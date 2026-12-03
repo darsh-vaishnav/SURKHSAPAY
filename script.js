@@ -686,6 +686,12 @@
     }
 
     document.getElementById('home-rewards-subtext').textContent = formatINR(state.rewardsTotal);
+    const latestTxEl = document.getElementById('home-txn-latest');
+    if (latestTxEl && state.transactions.length > 0) {
+      const latest = state.transactions[0];
+      const shortLabel = latest.name.length > 14 ? latest.name.slice(0, 14) + '…' : latest.name;
+      latestTxEl.textContent = `${shortLabel} • ${formatINR(latest.amount)}`;
+    }
 
     // People grid (7 contacts + More button)
     const grid = document.getElementById('home-people-grid');
@@ -759,12 +765,12 @@
     const badge = document.getElementById('bank-method-badge');
     if (state.banks.length > 0) {
       badge.textContent = '✓';
-      badge.style.background = '#e6f4ea';
-      badge.style.color = '#146c2e';
+      badge.style.background = 'rgba(109, 213, 140, 0.2)';
+      badge.style.color = '#6dd58c';
     } else {
       badge.textContent = '+';
-      badge.style.background = '#d3e3fd';
-      badge.style.color = '#0b57d0';
+      badge.style.background = '#dfc287';
+      badge.style.color = '#0e0e10';
     }
   }
 
@@ -874,10 +880,10 @@
           <span class="avatar-circle" style="background:${b.color};font-size:12px;">${b.code}</span>
           <span>
             <strong style="display:block;font-size:15px;">${b.name}</strong>
-            <small style="color:#5f6368;">UPI &amp; Instant Balance Check</small>
+            <small style="color:#9c9587;">UPI &amp; Instant Balance Check</small>
           </span>
         </span>
-        <span style="color:#0b57d0;font-weight:500;">Link</span>
+        <span style="color:#dfc287;font-weight:500;">Link</span>
       </button>`
     ).join('');
 
@@ -916,14 +922,14 @@
         <div class="empty-balance-wrap">
           <div class="empty-balance-art">
             <svg viewBox="0 0 120 110" fill="none">
-              <text x="58" y="18" font-size="14" font-weight="700" fill="#5F6368">?</text>
-              <rect x="44" y="26" width="38" height="62" rx="7" fill="#D2E3FC" stroke="#5F6368" stroke-width="2"/>
-              <rect x="50" y="34" width="26" height="40" rx="3" fill="#FFFFFF"/>
-              <circle cx="57" cy="48" r="2.2" fill="#1F1F1F"/>
-              <circle cx="69" cy="48" r="2.2" fill="#1F1F1F"/>
-              <path d="M58 58c2-2 8-2 10 0" stroke="#1F1F1F" stroke-width="2" stroke-linecap="round"/>
-              <rect x="24" y="48" width="26" height="18" rx="3" fill="#FFFFFF" stroke="#5F6368" stroke-width="1.8"/>
-              <line x1="27" y1="54" x2="46" y2="54" stroke="#9AA0A6" stroke-width="2"/>
+              <text x="58" y="18" font-size="14" font-weight="700" fill="#DFC287">?</text>
+              <rect x="44" y="26" width="38" height="62" rx="7" fill="#1F1D18" stroke="#DFC287" stroke-width="2"/>
+              <rect x="50" y="34" width="26" height="40" rx="3" fill="#121114"/>
+              <circle cx="57" cy="48" r="2.2" fill="#DFC287"/>
+              <circle cx="69" cy="48" r="2.2" fill="#DFC287"/>
+              <path d="M58 58c2-2 8-2 10 0" stroke="#DFC287" stroke-width="2" stroke-linecap="round"/>
+              <rect x="24" y="48" width="26" height="18" rx="3" fill="#17161B" stroke="#DFC287" stroke-width="1.8"/>
+              <line x1="27" y1="54" x2="46" y2="54" stroke="#9C9587" stroke-width="2"/>
             </svg>
           </div>
           <h3>No accounts on Google Pay</h3>
@@ -942,7 +948,7 @@
             <span class="avatar-circle" style="background:${b.color};font-size:12px;">${b.code}</span>
             <div>
               <strong style="display:block;font-size:15px;">${b.name} •••• ${b.last4}</strong>
-              <small style="color:#5f6368;">Savings Account${b._revealed ? ` • Balance: ${formatINR(b.balance)}` : ''}</small>
+              <small style="color:#9c9587;">Savings Account${b._revealed ? ` • Balance: ${formatINR(b.balance)}` : ''}</small>
             </div>
           </div>
           <button type="button" class="text-btn-blue" data-reveal-bank="${idx}">
@@ -973,6 +979,7 @@
       const tRect = target.getBoundingClientRect();
       const fRect = frame.getBoundingClientRect();
 
+      cloneBtn.className = `${target.className} coachmark-target-clone`;
       cloneBtn.innerHTML = target.innerHTML;
       cloneBtn.style.top = `${tRect.top - fRect.top}px`;
       cloneBtn.style.left = `${tRect.left - fRect.left}px`;
@@ -1030,7 +1037,7 @@
           <button type="button" class="sheet-option-btn" data-pay-bill="${operatorName} (${number})" data-bill-amt="${p.amt}">
             <span>
               <strong style="display:block;font-size:16px;">${formatINR(p.amt)}</strong>
-              <small style="color:#5f6368;">${p.desc}</small>
+              <small style="color:#9c9587;">${p.desc}</small>
             </span>
             <span class="btn-gpay-primary" style="padding:7px 14px;font-size:13px;">Select</span>
           </button>`
@@ -1098,7 +1105,7 @@
         .join('');
     }
     if (!sug.length && !all.length) {
-      html = `<p style="padding:24px 0;text-align:center;color:#5f6368;">No matching providers found</p>`;
+      html = `<p style="padding:24px 0;text-align:center;color:#9c9587;">No matching providers found</p>`;
     }
 
     html += `<div class="bharat-connect-footer"><span class="bc-mark">B</span> Bharat Connect</div>`;
@@ -1158,7 +1165,7 @@
           <span class="avatar-circle" style="background:#0B57D0;">${b.name[0]}</span>
           <span style="flex:1;">
             <strong style="display:block;font-size:14.5px;">${b.name}</strong>
-            <small style="color:#5f6368;">ID: ${b.account}</small>
+            <small style="color:#9c9587;">ID: ${b.account}</small>
           </span>
           <span class="text-btn-blue">Pay</span>
         </button>`
@@ -1176,11 +1183,11 @@
       banner.classList.remove('hidden');
       banner.innerHTML = `
         <div style="padding:10px 16px;">
-          <button type="button" class="operator-row" id="btn-pay-custom-target" style="background:#edf4ff;padding:12px;border-radius:14px;">
-            <span class="avatar-circle" style="background:#0B57D0;">₹</span>
+          <button type="button" class="operator-row" id="btn-pay-custom-target" style="background:#1c1b20;border:1px solid rgba(212,180,117,0.3);padding:12px;border-radius:14px;">
+            <span class="avatar-circle" style="background:linear-gradient(135deg,#e7cc94,#c49b52);color:#0e0e10;">₹</span>
             <span style="flex:1;">
-              <strong style="display:block;font-size:15px;">Pay ${q}</strong>
-              <small style="color:#0b57d0;">Tap to verify &amp; send money</small>
+              <strong style="display:block;font-size:15px;color:#f5efe0;">Pay ${q}</strong>
+              <small style="color:#dfc287;">Tap to verify &amp; send money</small>
             </span>
           </button>
         </div>`;
@@ -1208,7 +1215,7 @@
         ${avatarMarkup(c, 'avatar-circle')}
         <span style="flex:1;min-width:0;">
           <strong style="display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.fullName}</strong>
-          <small style="color:#5f6368;">${c.phone || c.upi}</small>
+          <small style="color:#9c9587;">${c.phone || c.upi}</small>
         </span>
       </button>`
       )
@@ -1219,7 +1226,7 @@
   function renderRecentBankTransfers() {
     const box = document.getElementById('recent-bank-transfers');
     if (state.bankTransfers.length === 0) {
-      box.innerHTML = `<p style="color:#5f6368;font-size:13.5px;padding:8px 0;">No recent bank transfers yet.</p>`;
+      box.innerHTML = `<p style="color:#9c9587;font-size:13.5px;padding:8px 0;">No recent bank transfers yet.</p>`;
       return;
     }
     box.innerHTML = state.bankTransfers
@@ -1229,7 +1236,7 @@
         <span class="avatar-circle" style="background:#0B57D0;">${bt.name[0].toUpperCase()}</span>
         <span>
           <strong style="display:block;font-size:14.5px;">${bt.name}</strong>
-          <small style="color:#5f6368;">A/C •••• ${bt.last4} • ${bt.ifsc}</small>
+          <small style="color:#9c9587;">A/C •••• ${bt.last4} • ${bt.ifsc}</small>
         </span>
       </button>`
       )
@@ -1249,7 +1256,7 @@
     });
 
     if (filtered.length === 0) {
-      container.innerHTML = `<p style="text-align:center;padding:36px 16px;color:#5f6368;">No matching transactions found</p>`;
+      container.innerHTML = `<p style="text-align:center;padding:36px 16px;color:#9c9587;">No matching transactions found</p>`;
       return;
     }
 
@@ -1306,15 +1313,15 @@
     if (!tx) return;
     openSheet(`
       <div style="text-align:center;padding:8px 0 14px;">
-        <div style="width:48px;height:48px;border-radius:50%;background:#e6f4ea;color:#146c2e;font-size:24px;display:inline-flex;align-items:center;justify-content:center;">✓</div>
-        <h2 style="font-family:var(--font-sans);font-size:32px;font-weight:500;margin-top:8px;">${formatINR(tx.amount)}</h2>
-        <p style="font-size:14px;color:#1f1f1f;margin-top:4px;">Paid to <strong>${tx.name}</strong></p>
-        <p style="font-size:12.5px;color:#5f6368;margin-top:4px;">${tx.timeLabel || tx.dateText} • ${tx.status}</p>
+        <div style="width:48px;height:48px;border-radius:50%;background:rgba(109,213,140,0.16);border:1px solid rgba(109,213,140,0.35);color:#6dd58c;font-size:24px;display:inline-flex;align-items:center;justify-content:center;">✓</div>
+        <h2 style="font-family:var(--font-sans);font-size:32px;font-weight:500;margin-top:8px;color:#dfc287;">${formatINR(tx.amount)}</h2>
+        <p style="font-size:14px;color:#f5efe0;margin-top:4px;">Paid to <strong>${tx.name}</strong></p>
+        <p style="font-size:12.5px;color:#9c9587;margin-top:4px;">${tx.timeLabel || tx.dateText} • ${tx.status}</p>
       </div>
-      <div style="background:#f0f4f9;border-radius:16px;padding:14px;font-size:13px;display:flex;flex-direction:column;gap:8px;">
-        <div style="display:flex;justify-content:space-between;"><span style="color:#5f6368;">Payment method</span><strong>${tx.method}</strong></div>
-        <div style="display:flex;justify-content:space-between;"><span style="color:#5f6368;">UPI Transaction ID</span><strong>${tx.upiRef}</strong></div>
-        ${tx.paidByLabel ? `<div style="display:flex;justify-content:space-between;"><span style="color:#5f6368;">Sponsor</span><strong>${tx.paidByLabel}</strong></div>` : ''}
+      <div style="background:#1c1b20;border:1px solid rgba(212,180,117,0.24);border-radius:16px;padding:14px;font-size:13px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;"><span style="color:#9c9587;">Payment method</span><strong>${tx.method}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:#9c9587;">UPI Transaction ID</span><strong>${tx.upiRef}</strong></div>
+        ${tx.paidByLabel ? `<div style="display:flex;justify-content:space-between;"><span style="color:#9c9587;">Sponsor</span><strong>${tx.paidByLabel}</strong></div>` : ''}
       </div>
       <button type="button" class="btn-gpay-primary full-width mt-16" id="btn-close-receipt">Done</button>
     `);
@@ -1365,9 +1372,9 @@
 
     if (items.length === 0) {
       body.innerHTML = `
-        <div style="text-align:center;margin:auto;padding:36px 20px;color:#5f6368;">
+        <div style="text-align:center;margin:auto;padding:36px 20px;color:#9c9587;">
           ${avatarMarkup(contact, 'avatar-lg')}
-          <h3 style="margin-top:12px;color:#1f1f1f;font-size:17px;">${contact.fullName}</h3>
+          <h3 style="margin-top:12px;color:#f5efe0;font-size:17px;">${contact.fullName}</h3>
           <p style="font-size:13px;margin-top:4px;">${contact.phone || contact.upi}</p>
           <p style="font-size:13px;margin-top:14px;">Say hello or tap Pay to start a transaction</p>
         </div>`;
@@ -1421,9 +1428,9 @@
       <h3 class="sheet-title">Paying ${recipientName}</h3>
       <p class="sheet-sub">${recipientUpi || 'Verified UPI ID'}</p>
       <input type="number" class="pay-sheet-amt-input" id="sheet-pay-amount" value="${presetAmount || ''}" placeholder="₹0" min="1" inputmode="numeric" />
-      <div style="background:#f0f4f9;border-radius:14px;padding:12px 14px;margin-bottom:14px;">
-        <label style="display:block;font-size:12px;color:#5f6368;margin-bottom:6px;">Payment method</label>
-        <select id="sheet-pay-method" style="width:100%;border:none;background:transparent;font-size:14.5px;font-weight:500;outline:none;">
+      <div style="background:#1c1b20;border:1px solid rgba(212,180,117,0.24);border-radius:14px;padding:12px 14px;margin-bottom:14px;">
+        <label style="display:block;font-size:12px;color:#9c9587;margin-bottom:6px;">Payment method</label>
+        <select id="sheet-pay-method" style="width:100%;border:none;background:#1c1b20;color:#f5efe0;font-size:14.5px;font-weight:500;outline:none;">
           ${hasBank ? state.banks.map((b, i) => `<option value="bank-${i}">${b.name} ••${b.last4} (Bal: ${formatINR(b.balance)})</option>`).join('') : ''}
           <option value="upi-circle">Pocket money • UPI Circle (Avail: ${formatINR(pmBal)})</option>
         </select>
@@ -1471,11 +1478,11 @@
   function openUpiPinSheet(bank, onSuccess) {
     openSheet(`
       <div style="text-align:center;padding:8px 0;">
-        <small style="color:#5f6368;font-weight:600;">${bank.name} ••${bank.last4}</small>
+        <small style="color:#9c9587;font-weight:600;">${bank.name} ••${bank.last4}</small>
         <h3 class="sheet-title" style="margin-top:6px;">ENTER 4-DIGIT UPI PIN</h3>
         <p class="sheet-sub">Demo PIN: 1234 (or any 4 digits)</p>
         <input type="password" id="upi-pin-input" maxlength="4" inputmode="numeric" placeholder="••••"
-          style="width:160px;height:48px;text-align:center;font-size:26px;letter-spacing:8px;border:1.5px solid #0b57d0;border-radius:12px;margin:8px auto 16px;display:block;outline:none;" />
+          style="width:160px;height:48px;text-align:center;font-size:26px;letter-spacing:8px;background:#1c1b20;color:#dfc287;border:1.5px solid #dfc287;border-radius:12px;margin:8px auto 16px;display:block;outline:none;" />
         <button type="button" class="btn-gpay-primary full-width" id="btn-submit-upi-pin">Confirm</button>
       </div>
     `);
@@ -1537,10 +1544,10 @@
 
     openSheet(`
       <div style="text-align:center;padding:18px 8px;">
-        <div style="width:64px;height:64px;border-radius:50%;background:#146c2e;color:#ffffff;font-size:32px;display:inline-flex;align-items:center;justify-content:center;">✓</div>
-        <h2 style="font-family:var(--font-sans);font-size:28px;font-weight:500;margin-top:14px;">${formatINR(amt)}</h2>
-        <p style="font-size:15px;font-weight:500;margin-top:4px;">Paid to ${contact.fullName}</p>
-        <p style="font-size:12.5px;color:#5f6368;margin-top:4px;">UPI Ref: ${newTx.upiRef}</p>
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#e7cc94,#c49b52);color:#0e0e10;font-size:32px;display:inline-flex;align-items:center;justify-content:center;">✓</div>
+        <h2 style="font-family:var(--font-sans);font-size:28px;font-weight:500;margin-top:14px;color:#dfc287;">${formatINR(amt)}</h2>
+        <p style="font-size:15px;font-weight:500;margin-top:4px;color:#f5efe0;">Paid to ${contact.fullName}</p>
+        <p style="font-size:12.5px;color:#9c9587;margin-top:4px;">UPI Ref: ${newTx.upiRef}</p>
         <button type="button" class="btn-gpay-primary full-width mt-24" id="btn-pay-done-ok">Done</button>
       </div>
     `);
@@ -1561,11 +1568,11 @@
     const area = document.getElementById('cibil-content-area');
     if (!state.cibilChecked) return;
     area.innerHTML = `
-      <div style="text-align:center;background:#f0f4f9;border-radius:20px;padding:22px 16px;">
-        <small style="color:#5f6368;">DARSH VAISHNAV • CIBIL SCORE</small>
-        <div style="font-family:var(--font-sans);font-size:52px;font-weight:700;color:#146c2e;margin:6px 0;">${state.cibilScore}</div>
-        <span style="background:#e6f4ea;color:#146c2e;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;">Good • Low credit risk</span>
-        <p style="font-size:13px;color:#444746;margin-top:12px;">Flat ₹10 cashback reward unlocked in your Rewards!</p>
+      <div style="text-align:center;background:#17161b;border:1px solid rgba(212,180,117,0.24);border-radius:20px;padding:22px 16px;">
+        <small style="color:#9c9587;">DARSH VAISHNAV • CIBIL SCORE</small>
+        <div style="font-family:var(--font-sans);font-size:52px;font-weight:700;color:#dfc287;margin:6px 0;">${state.cibilScore}</div>
+        <span style="background:rgba(109,213,140,0.16);color:#6dd58c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;">Good • Low credit risk</span>
+        <p style="font-size:13px;color:#b7b0a0;margin-top:12px;">Flat ₹10 cashback reward unlocked in your Rewards!</p>
       </div>
       <div class="cibil-powered"><small>Powered by</small><strong>TRANSUNION CIBIL</strong></div>`;
   }
@@ -1604,7 +1611,7 @@
       if (state.pocketMoney.youPayFor.length === 0) {
         body.innerHTML = `
           <div style="text-align:center;padding:28px 12px;">
-            <p style="font-size:14.5px;color:#444746;margin-bottom:14px;">Set a monthly spending limit for family members without needing their own bank account.</p>
+            <p style="font-size:14.5px;color:#9c9587;margin-bottom:14px;">Set a monthly spending limit for family members without needing their own bank account.</p>
             <button type="button" class="btn-gpay-outline" id="btn-add-pocket-family">+ Add family member</button>
           </div>`;
         document.getElementById('btn-add-pocket-family').onclick = () => {
@@ -1648,11 +1655,11 @@
   // 12. Account, Help, Language, Settings Sheets
   function openGoogleAccountSheet() {
     openSheet(`
-      <div style="text-align:center;padding-bottom:12px;border-bottom:1px solid #e0e3e7;">
-        <div style="font-family:var(--font-sans);font-size:18px;font-weight:500;color:#444746;margin-bottom:12px;">Google Account</div>
+      <div style="text-align:center;padding-bottom:12px;border-bottom:1px solid rgba(212,180,117,0.24);">
+        <div style="font-family:var(--font-sans);font-size:18px;font-weight:500;color:#dfc287;margin-bottom:12px;">Google Account</div>
         <span class="avatar-circle purple" style="width:56px;height:56px;font-size:24px;margin:0 auto;">D</span>
-        <h3 style="margin-top:10px;font-size:17px;">${state.user.name}</h3>
-        <p style="font-size:13px;color:#5f6368;">${state.user.email}</p>
+        <h3 style="margin-top:10px;font-size:17px;color:#f5efe0;">${state.user.name}</h3>
+        <p style="font-size:13px;color:#9c9587;">${state.user.email}</p>
       </div>
       <div style="margin-top:10px;">
         <button type="button" class="sheet-option-btn" onclick="document.getElementById('sheet-backdrop').click()"><span>Personal info &amp; phone (${state.user.phone})</span><span>›</span></button>
@@ -1660,6 +1667,26 @@
         <button type="button" class="sheet-option-btn" onclick="document.getElementById('sheet-backdrop').click()"><span>Security &amp; 2-Step Verification</span><span>›</span></button>
       </div>
     `);
+  }
+
+  function openHomeMenuSheet() {
+    openSheet(`
+      <h3 class="sheet-title">Quick menu</h3>
+      <p class="sheet-sub">${state.user.name} • ${state.user.upiId}</p>
+      <button type="button" class="sheet-option-btn" data-menu-nav="scan-qr"><span>Scan any QR code</span><span>›</span></button>
+      <button type="button" class="sheet-option-btn" data-menu-nav="pocket-money"><span>Pocket money (UPI Circle)</span><span>›</span></button>
+      <button type="button" class="sheet-option-btn" data-menu-nav="transactions"><span>Transaction history</span><span>›</span></button>
+      <button type="button" class="sheet-option-btn" data-menu-nav="check-balance"><span>Check bank balance</span><span>›</span></button>
+      <button type="button" class="sheet-option-btn" data-menu-nav="your-qr"><span>Your QR code</span><span>›</span></button>
+      <button type="button" class="sheet-option-btn" data-menu-nav="settings"><span>Settings</span><span>›</span></button>
+    `);
+    document.querySelectorAll('[data-menu-nav]').forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.menuNav;
+        closeSheet();
+        openAction(target);
+      };
+    });
   }
 
   function openAlertsSheet() {
@@ -1676,14 +1703,14 @@
               ${a.kind === 'shield' ? shieldIcon : bellIcon}
             </span>
             <span style="flex:1;">
-              <strong style="display:block;font-size:14.5px;color:#1f1f1f;">${a.title}</strong>
-              <small style="display:block;font-size:12.5px;color:#5f6368;margin-top:2px;line-height:1.35;">${a.desc}</small>
-              <small style="display:block;font-size:11.5px;color:#0b57d0;margin-top:4px;">${a.time}</small>
+              <strong style="display:block;font-size:14.5px;color:#f5efe0;">${a.title}</strong>
+              <small style="display:block;font-size:12.5px;color:#9c9587;margin-top:2px;line-height:1.35;">${a.desc}</small>
+              <small style="display:block;font-size:11.5px;color:#dfc287;margin-top:4px;">${a.time}</small>
             </span>
           </button>`
           )
           .join('')
-      : `<p style="padding:20px 0;text-align:center;color:#5f6368;">No alerts right now</p>`;
+      : `<p style="padding:20px 0;text-align:center;color:#9c9587;">No alerts right now</p>`;
 
     openSheet(`
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
@@ -1796,17 +1823,11 @@
 
     // Home top buttons
     document.getElementById('btn-open-global-search').addEventListener('click', () => openAction('pay-anyone'));
+    document.getElementById('btn-home-menu').addEventListener('click', openHomeMenuSheet);
     document.getElementById('btn-home-avatar').addEventListener('click', () => switchTab('you'));
     document.getElementById('btn-home-alerts').addEventListener('click', openAlertsSheet);
     document.getElementById('btn-hero-add-bank').addEventListener('click', () => openAction('add-bank-or-balance'));
 
-    // Manage your money coachmarks (exact video 01:28 - 01:33 behavior)
-    document.getElementById('btn-manage-history').addEventListener('click', () => {
-      showCoachmarkFor('pill-transactions', 'Tap to check your transaction history', 'transactions');
-    });
-    document.getElementById('btn-manage-balance').addEventListener('click', () => {
-      showCoachmarkFor('pill-bank-balance', 'Tap to check your bank balance', 'check-balance');
-    });
     document.getElementById('coachmark-overlay').addEventListener('click', (e) => {
       if (e.target.id === 'coachmark-overlay') {
         document.getElementById('coachmark-overlay').classList.add('hidden');
@@ -2155,7 +2176,7 @@
         <p class="sheet-sub">Interest starting at 9.99% p.a.</p>
         <div class="gpay-form">
           <div class="gpay-field"><label>Loan amount (₹30,000 - ₹40,00,000)</label><input type="number" id="loan-amt-calc" value="100000" min="30000" max="4000000" /></div>
-          <div id="loan-emi-out" style="background:#f0f4f9;padding:12px;border-radius:12px;font-size:14px;">Estimated EMI (24 months): <strong>₹4,614/mo</strong></div>
+          <div id="loan-emi-out" style="background:#1c1b20;border:1px solid rgba(212,180,117,0.24);padding:12px;border-radius:12px;font-size:14px;color:#f5efe0;">Estimated EMI (24 months): <strong>₹4,614/mo</strong></div>
           <button type="button" class="btn-gpay-primary full-width" id="btn-submit-loan-req">Check instant offers</button>
         </div>
       `);
@@ -2236,10 +2257,10 @@
           openSheet(`
             <h3 class="sheet-title">Your info</h3>
             <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;margin-top:8px;">
-              <div><small style="color:#5f6368;">Name</small><div>${state.user.name}</div></div>
-              <div><small style="color:#5f6368;">Mobile number</small><div>+91 ${state.user.phone}</div></div>
-              <div><small style="color:#5f6368;">Email</small><div>${state.user.email}</div></div>
-              <div><small style="color:#5f6368;">UPI ID</small><div>${state.user.upiId}</div></div>
+              <div><small style="color:#9c9587;">Name</small><div>${state.user.name}</div></div>
+              <div><small style="color:#9c9587;">Mobile number</small><div>+91 ${state.user.phone}</div></div>
+              <div><small style="color:#9c9587;">Email</small><div>${state.user.email}</div></div>
+              <div><small style="color:#9c9587;">UPI ID</small><div>${state.user.upiId}</div></div>
             </div>
             <button type="button" class="btn-gpay-primary full-width mt-16" onclick="document.getElementById('sheet-backdrop').click()">Close</button>
           `);
