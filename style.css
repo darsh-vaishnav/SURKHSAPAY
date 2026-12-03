@@ -123,7 +123,7 @@ button {
 }
 
 .bottom-nav-spacer {
-  height: 128px;
+  height: 120px;
 }
 
 /* ==========================================================================
@@ -136,8 +136,9 @@ button {
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 12px 10px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 10px;
   background: #e9f1fe;
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -148,18 +149,25 @@ button {
 }
 
 .home-search-pill {
-  flex: 1;
+  flex: 0 1 200px;
   min-width: 0;
-  height: 44px;
+  height: 42px;
   background: #ffffff;
   border-radius: 24px;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   padding: 0 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   text-align: left;
   transition: transform 0.12s ease;
+}
+
+.topbar-right-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .home-search-pill:active {
@@ -465,30 +473,30 @@ button {
   grid-column: 2;
   grid-row: 1 / span 2;
   flex-direction: column;
-  align-items: stretch;
-  justify-content: space-between;
-  padding: 13px 14px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 14px 12px;
   border-radius: 18px;
 }
 
-.txn-rect-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
+.status-pill-big-rect .status-pill-icon {
+  width: 44px;
+  height: 44px;
 }
 
-.txn-rect-seeall {
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--gpay-blue);
+.status-pill-big-rect .status-pill-icon svg {
+  width: 22px;
+  height: 22px;
 }
 
 .txn-rect-main {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
 }
 
 .txn-rect-main strong {
@@ -3368,8 +3376,8 @@ html, body {
 
 .app-frame {
   background: var(--gpay-surface);
-  border: 1.5px solid var(--gold-hairline-strong);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  border: none;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
 }
 
 .tab-view,
@@ -3381,12 +3389,12 @@ html, body {
 
 .home-topbar {
   background: #0e0e10;
-  border-bottom: 1px solid transparent;
+  border-bottom: none;
 }
 
 .home-topbar.scrolled {
   background: #121115;
-  border-bottom-color: var(--gold-hairline);
+  border-bottom: none;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
 }
 
@@ -3435,7 +3443,7 @@ html, body {
 /* Kawach Hero Banner */
 .home-hero {
   background: radial-gradient(circle at 50% 34%, rgba(212, 180, 117, 0.14) 0%, #131215 62%, #0e0e10 100%);
-  border-bottom: 1px solid rgba(212, 180, 117, 0.14);
+  border-bottom: none;
 }
 
 .btn-gpay-primary {
@@ -4010,10 +4018,46 @@ html, body {
   box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.16), 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
-.floating-scan-pill {
-  background: linear-gradient(145deg, rgba(223, 194, 135, 0.22) 0%, rgba(24, 22, 18, 0.84) 100%);
-  border: 1px solid rgba(223, 194, 135, 0.5);
-  box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.28), 0 10px 26px rgba(0, 0, 0, 0.62);
+.nav-center-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 4px;
+}
+
+.nav-scan-circle-btn {
+  position: absolute;
+  top: -48px;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(235, 208, 152, 0.94) 0%, rgba(196, 155, 82, 0.9) 100%);
+  border: 2px solid rgba(255, 245, 218, 0.6);
+  color: #0e0e10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 240, 0.65), 0 10px 26px rgba(0, 0, 0, 0.65), 0 0 22px rgba(212, 180, 117, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.nav-scan-circle-btn:active {
+  transform: scale(0.94);
+}
+
+.nav-scan-circle-btn svg {
+  width: 38px;
+  height: 38px;
+  stroke: #0e0e10;
+}
+
+.nav-scan-label {
+  color: #dfc287;
+  font-weight: 600;
 }
 
 .upload-gallery-pill {

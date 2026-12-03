@@ -22,6 +22,12 @@
         <section class="tab-view active" id="tab-home" aria-label="Home">
           <!-- Sticky Search Header -->
           <header class="home-topbar" id="home-topbar">
+            <button type="button" class="modern-menu-btn" id="btn-home-menu" aria-label="Menu">
+              <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="2.2" stroke-linecap="round">
+                <line x1="4" y1="8.5" x2="20" y2="8.5"></line>
+                <line x1="10" y1="15.5" x2="20" y2="15.5"></line>
+              </svg>
+            </button>
             <button type="button" class="home-search-pill" id="btn-open-global-search" aria-label="Pay friends and merchants">
               <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="7"></circle>
@@ -29,20 +35,16 @@
               </svg>
               <span class="search-cycle-text" id="home-search-placeholder">Pay friends and merchants</span>
             </button>
-            <button type="button" class="modern-menu-btn" id="btn-home-menu" aria-label="Menu">
-              <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="2.2" stroke-linecap="round">
-                <line x1="4" y1="8.5" x2="20" y2="8.5"></line>
-                <line x1="10" y1="15.5" x2="20" y2="15.5"></line>
-              </svg>
-            </button>
-            <button type="button" class="notif-bell-btn" id="btn-home-alerts" aria-label="Notifications and alerts">
-              <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-              </svg>
-              <span class="notif-dot" id="alerts-unread-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="profile-avatar-btn" id="btn-home-avatar" aria-label="Profile">D</button>
+            <div class="topbar-right-group">
+              <button type="button" class="notif-bell-btn" id="btn-home-alerts" aria-label="Notifications and alerts">
+                <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span class="notif-dot" id="alerts-unread-dot" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="profile-avatar-btn" id="btn-home-avatar" aria-label="Profile">D</button>
+            </div>
           </header>
 
           <!-- Scrollable Home Body -->
@@ -158,18 +160,15 @@
               </button>
 
               <button type="button" class="status-pill status-pill-big-rect" id="pill-transactions" data-action="transactions">
-                <div class="txn-rect-top">
-                  <span class="status-pill-icon status-pill-green">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#6DD58C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                      <path d="M3 3v5h5"/>
-                      <path d="M12 7v5l3 2"/>
-                    </svg>
-                  </span>
-                  <span class="txn-rect-seeall">See all ›</span>
-                </div>
+                <span class="status-pill-icon status-pill-green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#6DD58C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                    <path d="M3 3v5h5"/>
+                    <path d="M12 7v5l3 2"/>
+                  </svg>
+                </span>
                 <div class="txn-rect-main">
-                  <strong>Transactions</strong>
+                  <strong>Transaction history</strong>
                   <small id="home-txn-latest">Latest: GSRTC • ₹412</small>
                 </div>
               </button>
@@ -480,19 +479,7 @@
           </div>
         </section>
 
-        <!-- Floating Scan QR Pill above Bottom Nav -->
-        <button type="button" class="floating-scan-pill" id="btn-floating-scan" data-action="scan-qr">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#001D35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
-            <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
-            <path d="M20 16v2a2 2 0 0 1-2 2h-2"/>
-            <path d="M8 20H6a2 2 0 0 1-2-2v-2"/>
-            <rect x="8" y="8" width="8" height="8" rx="1"/>
-          </svg>
-          <span>Scan QR</span>
-        </button>
-
-        <!-- Bottom Navigation Bar -->
+        <!-- Bottom Navigation Bar (Home | Center Scan QR Circle | You) -->
         <nav class="bottom-nav" aria-label="Main navigation">
           <button type="button" class="nav-tab active" data-tab="home">
             <span class="nav-pill">
@@ -500,12 +487,20 @@
             </span>
             <span class="nav-label">Home</span>
           </button>
-          <button type="button" class="nav-tab" data-tab="money">
-            <span class="nav-pill">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.5 8.5h5M9.5 11.5h5M11 8.5c1.5 0 2.5.9 2.5 2.2S12.5 13 11 13H9.5l3.8 4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-            <span class="nav-label">Money</span>
-          </button>
+
+          <div class="nav-center-slot">
+            <button type="button" class="nav-scan-circle-btn" id="btn-center-scan-qr" data-action="scan-qr" aria-label="Scan QR">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="5.5" height="5.5" rx="1"/>
+                <rect x="14.5" y="4" width="5.5" height="5.5" rx="1"/>
+                <rect x="4" y="14.5" width="5.5" height="5.5" rx="1"/>
+                <path d="M14.5 14.5h2v2h-2zM18 14.5h2v2h-2zM14.5 18h2v2h-2zM18 18h2v2h-2z"/>
+                <line x1="2.5" y1="12" x2="21.5" y2="12" stroke-width="2"/>
+              </svg>
+            </button>
+            <span class="nav-label nav-scan-label">Scan QR</span>
+          </div>
+
           <button type="button" class="nav-tab" data-tab="you">
             <span class="nav-pill">
               <span class="nav-avatar">D</span>
