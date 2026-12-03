@@ -1,2101 +1,2283 @@
-/**
- * SurakshaPay — Complete Vanilla ES6 Application Logic
- * Prototype for first-time UPI users and elderly citizens in India.
- * Note: All balances, payments, QR scans, family approvals, and dispute
- * reports are locally simulated in the browser using localStorage.
- */
+/* ==========================================================================
+   Google Pay India — Complete Interactive Clone Logic
+   ========================================================================== */
 
-'use strict';
+(function () {
+  'use strict';
 
-// ============================================================================
-// 1. MOCK DATA (Contacts, Flagged Fraud Accounts, Initial Transactions)
-// ============================================================================
-const STORAGE_KEY = 'surakshapay_state_v1';
+  const STORAGE_KEY = 'gpay_clone_state_v1';
 
-const MOCK_CONTACTS = [
-  {
-    id: 'c1',
-    name: 'Priya Sharma',
-    upiId: 'priya.sharma@okhdfcbank',
-    bank: 'HDFC Bank',
-    initials: 'PS',
-    tone: 'avatar-navy',
-    relation: 'Daughter',
-    isKnown: true,
-    isVerifiedMerchant: false,
-    isSuspicious: false
-  },
-  {
-    id: 'c2',
-    name: 'Dr. Rajesh Mehta',
-    upiId: 'rajesh.mehta@okicici',
-    bank: 'ICICI Bank',
-    initials: 'RM',
-    tone: 'avatar-emerald',
-    relation: 'Family Doctor',
-    isKnown: true,
-    isVerifiedMerchant: false,
-    isSuspicious: false
-  },
-  {
-    id: 'c3',
-    name: 'Annapurna Kirana Store',
-    upiId: 'annapurna.kirana@okaxis',
-    bank: 'Axis Bank',
-    initials: 'AK',
-    tone: 'avatar-indigo',
-    relation: 'Verified Local Shop',
-    isKnown: true,
-    isVerifiedMerchant: true,
-    isSuspicious: false
-  },
-  {
-    id: 'c4',
-    name: 'Sunita Devi',
-    upiId: 'sunita.devi@oksbi',
-    bank: 'State Bank of India',
-    initials: 'SD',
-    tone: 'avatar-navy',
-    relation: 'Sister',
-    isKnown: true,
-    isVerifiedMerchant: false,
-    isSuspicious: false
-  },
-  {
-    id: 'c5',
-    name: 'MedPlus Pharmacy',
-    upiId: 'medplus.health@okhdfcbank',
-    bank: 'HDFC Bank',
-    initials: 'MP',
-    tone: 'avatar-emerald',
-    relation: 'Verified Pharmacy',
-    isKnown: true,
-    isVerifiedMerchant: true,
-    isSuspicious: false
-  }
-];
-
-// Mock database of accounts reported/flagged for scam patterns
-const SUSPICIOUS_ACCOUNTS = {
-  'kyc.reward@ybl': {
-    name: 'KYC Helpdesk (Unverified)',
-    bank: 'Unknown Payment Bank',
-    reasonKey: 'suspiciousKyc'
-  },
-  'lucky.bonus@ybl': {
-    name: 'Prize Claim Desk',
-    bank: 'Unverified Wallet',
-    reasonKey: 'suspiciousPrize'
-  },
-  'lottery.prize@paytm': {
-    name: 'Mega Lottery Claims',
-    bank: 'Unverified Wallet',
-    reasonKey: 'suspiciousPrize'
-  },
-  'bank.verify01@axl': {
-    name: 'Account Verification Support',
-    bank: 'Unknown Bank',
-    reasonKey: 'suspiciousKyc'
-  }
-};
-
-const SUSPICIOUS_KEYWORDS = [
-  'receive cashback',
-  'cashback',
-  'verification fee',
-  'verify',
-  'lottery',
-  'prize',
-  'reward',
-  'claim',
-  'kyc',
-  'refund',
-  'receive money',
-  'pin',
-  'otp',
-  'कैशबैक',
-  'लॉटरी',
-  'इनाम',
-  'केवाईसी'
-];
-
-const LARGE_AMOUNT_THRESHOLD = 10000;
-
-function createDefaultTransactions() {
-  return [
-    {
-      id: 'TXN-884210',
-      recipientName: 'Annapurna Kirana Store',
-      upiId: 'annapurna.kirana@okaxis',
-      bank: 'Axis Bank',
-      initials: 'AK',
-      tone: 'avatar-indigo',
-      amount: 640,
-      purpose: 'Groceries & Daily Needs',
-      status: 'success',
-      dateLabel: '02 Dec 2026, 11:20 AM',
-      safetyNote: 'Verified merchant • Safe payment',
-      report: null
-    },
-    {
-      id: 'TXN-883905',
-      recipientName: 'Dr. Rajesh Mehta',
-      upiId: 'rajesh.mehta@okicici',
-      bank: 'ICICI Bank',
-      initials: 'RM',
-      tone: 'avatar-emerald',
-      amount: 1200,
-      purpose: 'Health Checkup Consultation',
-      status: 'success',
-      dateLabel: '30 Nov 2026, 05:45 PM',
-      safetyNote: 'Trusted contact • Verified name',
-      report: null
-    },
-    {
-      id: 'TXN-883112',
-      recipientName: 'Rohan Electronics',
-      upiId: 'rohan.elec@ybl',
-      bank: 'Yes Bank',
-      initials: 'RE',
-      tone: 'avatar-amber',
-      amount: 6500,
-      purpose: 'Heater Repair & Parts',
-      status: 'pending',
-      dateLabel: '28 Nov 2026, 02:15 PM',
-      safetyNote: 'Awaiting simulated family approval',
-      approvalRequested: true,
-      report: null
-    },
-    {
-      id: 'TXN-882401',
-      recipientName: 'KYC Helpdesk (Unverified)',
-      upiId: 'kyc.reward@ybl',
-      bank: 'Unknown Payment Bank',
-      initials: 'KH',
-      tone: 'avatar-red',
-      amount: 1999,
-      purpose: 'Verification fee for cashback',
-      status: 'failed',
-      dateLabel: '25 Nov 2026, 04:10 PM',
-      safetyNote: 'Blocked by SurakshaPay Scam Alert',
-      report: null
-    }
-  ];
-}
-
-function getDefaultState() {
-  return {
-    onboarded: false,
-    language: 'en',
-    largeText: false,
-    balance: 42850,
-    hideBalance: false,
-    familyGuard: {
-      name: 'Priya Sharma',
-      relation: 'Daughter',
-      phone: '+91 98765 43210',
-      threshold: 5000,
-      approveUnusual: true
-    },
-    transactions: createDefaultTransactions()
-  };
-}
-
-// ============================================================================
-// 2. TRANSLATION DICTIONARY (ENGLISH & SIMPLE ELDERLY-FRIENDLY HINDI)
-// ============================================================================
-const I18N = {
-  en: {
-    prototypeBadge: 'SurakshaPay • Secure UPI Payments',
-    welcomeTagline: 'Your money. Your safety.',
-    chooseLanguage: 'Choose Your Language / अपनी भाषा चुनें',
-    howItProtects: 'How SurakshaPay protects you',
-    prot1Title: 'See real name before paying',
-    prot1Desc: "Always verify the recipient's bank name and UPI ID clearly.",
-    prot2Title: 'Instant scam warnings',
-    prot2Desc: 'Alerts you before paying unknown IDs or fake cashback requests.',
-    prot3Title: 'Trusted family approval',
-    prot3Desc: "Get a family member's check on large or unusual payments.",
-    continueBtn: 'Continue',
-    simDisclaimerShort: 'Demo prototype: No real bank account or UPI PIN is used.',
-    simChip: 'SIMULATED',
-    welcomeBack: 'Safe Payments Mode',
-    greetingNamaste: 'Namaste, Abhishek',
-    shieldActive: 'Protected',
-    availableBalance: 'Available Balance (Simulated)',
-    sendMoney: 'Send Money',
-    scanQR: 'Scan QR',
-    requestMoney: 'Request Money',
-    safetyCardTitle: 'Suraksha Safety Shield: Active',
-    safetyCardDesc: 'Scam detection, name verification, and high-value checks are protecting your payments.',
-    goldenRule: 'Golden Rule: You never enter a PIN or pay money to receive money.',
-    trustedFamilyTitle: 'Trusted Family Guard',
-    manageBtn: 'Manage',
-    recentContacts: 'Trusted Contacts',
-    sendNewBtn: 'Pay New ID',
-    recentTransactions: 'Recent Transactions',
-    viewAll: 'View All',
-    navHome: 'Home',
-    navHistory: 'History',
-    navProfile: 'Profile',
-    backBtn: 'Back',
-    cancelBtn: 'Cancel',
-    sendMoneyTitle: 'Send Money',
-    step1Heading: 'Who are you paying?',
-    step1Subtext: 'Select a saved contact or type a UPI ID carefully.',
-    enterUpiLabel: 'Enter UPI ID',
-    verifyBtn: 'Verify',
-    quickDemoTests: 'Quick test scenarios:',
-    chipUnknown: 'Unknown UPI',
-    chipSuspicious: 'Suspicious ID',
-    chipCollect: 'Collect Request',
-    savedContacts: 'Saved & Verified Contacts',
-    step2Heading: 'Verify Recipient Details',
-    step2Subtext: 'Confirm this is the exact person you want to pay.',
-    confirmRecipientBtn: 'Yes, This Is Correct — Continue',
-    changeRecipientBtn: 'Choose Someone Else',
-    enterAmountLabel: 'Enter Amount (₹)',
-    paymentPurposeLabel: 'Payment Purpose',
-    purposeGroceries: 'Groceries',
-    purposeMedical: 'Medicine',
-    purposeFamily: 'Family',
-    purposeBill: 'Bill',
-    reviewPaymentBtn: 'Review Payment',
-    step4Heading: 'Review Before Paying',
-    step4Subtext: 'Check every detail carefully. Never rush a payment.',
-    noPinNotice: 'Prototype notice: No UPI PIN is collected and no real bank transfer occurs.',
-    confirmPaymentBtn: 'Confirm Simulated Payment',
-    scanQRTitle: 'Safe QR Scanner',
-    qrRuleBanner: 'Scanning a QR code to send money will not earn you money.',
-    qrCameraNote: 'Simulated QR scanner — camera is not accessed',
-    qrPermissionText: 'Camera permission explanation: SurakshaPay only uses your camera while scanning a merchant QR and checks the recipient before you pay.',
-    simQrSafeBtn: 'Simulate Scan: Verified Kirana Store',
-    simQrUnknownBtn: 'Simulate Scan: Unknown Person QR',
-    requestMoneyTitle: 'Request Money',
-    safeToReceiveBadge: 'Receiving Money Is Always Safe',
-    yourUpiTitle: 'Your Verified UPI ID',
-    copyBtn: 'Copy',
-    receiveExplanation: 'To receive money from someone, simply share your UPI ID above. You NEVER need to approve a payment request or enter a PIN to receive money.',
-    scamAlertDemoTag: 'Hackathon Scam Simulation',
-    fakeCollectTitle: 'Incoming Collect Request Example',
-    fakeCollectDesc: 'Fraudsters often send a "Collect Request" pretending you won a prize or cashback. Test how SurakshaPay protects you:',
-    testCollectBtn: 'Test Clicking This Collect Request',
-    familyApprovalTitle: 'Family Approval',
-    historyTitle: 'Transaction History',
-    searchPlaceholder: 'Search by name, UPI ID, or purpose',
-    filterAll: 'All',
-    filterSuccess: 'Successful',
-    filterPending: 'Pending',
-    filterFailed: 'Failed',
-    txnDetailsTitle: 'Transaction Details',
-    reportTitle: 'Report / Dispute',
-    profileTitle: 'Profile & Safety',
-    simAccountTag: 'Simulated Demo Account',
-    accessibilityHeading: 'Language & Readability',
-    languageLabel: 'App Language',
-    languageDesc: 'Switch between English and Hindi',
-    largeTextLabel: 'Large Text Mode',
-    largeTextDesc: 'Bigger, easier-to-read text and buttons',
-    familySettingsHeading: 'Trusted Family Guard',
-    editBtn: 'Edit',
-    demoControlsHeading: 'Demo Controls',
-    viewWelcomeBtn: 'View Welcome Screen Again',
-    resetDemoBtn: 'Reset Demo Data',
-    prototypeFullDisclaimer: 'Disclaimer: SurakshaPay is a hackathon prototype. No real bank accounts, UPI PINs, SMS alerts, or real payments are processed.',
-    scamModalHeadline: 'STOP! You are sending money to an unknown person.',
-    scamRuleHighlight: 'You never need to send money to receive money.',
-    cancelPaymentBtn: 'Cancel Payment',
-    continueAnywayBtn: 'I Understand, Continue',
-    familyModalTitle: 'Trusted Family Member',
-    familyNameLabel: 'Family Member Name',
-    familyRelationLabel: 'Relationship',
-    familyPhoneLabel: 'Phone Number',
-    familyThresholdLabel: 'Require Approval Above (₹)',
-    approveUnusualLabel: 'Approve Unusual Payments',
-    approveUnusualDesc: 'Ask family member if a payment triggers a scam alert',
-    familyModalSimNote: 'Simulated setting: No real SMS or bank alert is sent.',
-    saveFamilyBtn: 'Save Family Guard',
-
-    // Dynamic strings
-    switchLangBtnText: 'हिन्दी',
-    statusSuccess: 'Success',
-    statusPending: 'Pending',
-    statusFailed: 'Failed',
-    reportDisputeBtn: 'Report / Dispute',
-    reportedBadge: 'Dispute Reported',
-    verifiedMatchBanner: 'Verified: Recipient name matches saved bank details.',
-    unknownRecipientBanner: 'Caution: First-time or unknown recipient. Verify carefully.',
-    suspiciousRecipientBanner: 'High Risk: This UPI ID matches known scam/fraud reports!',
-    invalidUpiError: 'Please enter a valid UPI ID (example: name@okicici).',
-    invalidAmountError: 'Please enter an amount between ₹1 and your available balance.',
-    insufficientBalanceError: 'Amount exceeds your available simulated balance.',
-    familyActiveDesc: 'Approvals above',
-    familyNotSet: 'No trusted family member added yet.',
-    addFamilyNow: 'Add Family Member',
-    payingLabel: 'Paying To',
-    upiIdLabel: 'UPI ID',
-    bankNameLabel: 'Bank Name',
-    amountLabel: 'Amount',
-    purposeLabel: 'Purpose',
-    safetyCheckLabel: 'Safety Check',
-    safetyNormalPass: 'Passed • Verified Recipient',
-    safetyCautionPass: 'Proceeded after Scam Warning',
-    riskDetectedHeader: 'Why SurakshaPay stopped this payment:',
-    riskUnknown: 'The recipient is NOT in your saved contacts.',
-    riskSuspicious: 'This UPI ID is flagged as suspicious in our fraud list.',
-    riskLargeAmount: 'This is an unusually large payment amount (₹10,000 or more).',
-    riskCollect: 'This is a Collect Request — approving it sends money OUT of your account.',
-    riskKeyword: 'The payment description contains common scam words (like cashback, prize, or verification fee).',
-    familyRequiredTitle: 'Family Approval Required',
-    familyRequiredDesc: 'To keep your money safe, this payment needs a quick check from your trusted family member.',
-    familyReasonThreshold: 'Amount exceeds your family limit of',
-    familyReasonUnusual: 'This payment was flagged as unusual or high-risk.',
-    familySimNotice: 'Simulated in-app approval only. No real SMS, UPI payment, or bank approval is sent.',
-    sendApprovalReqBtn: 'Send Simulated Approval Request',
-    pendingApprovalTitle: 'Waiting for Family Approval',
-    pendingApprovalDesc: 'A simulated approval alert has been shared with',
-    simApproverHeading: 'Hackathon Demo: Simulated Family Member View',
-    approveAsBtn: 'Approve as',
-    rejectAsBtn: 'Reject as',
-    paymentSuccessTitle: 'Simulated Payment Successful!',
-    paymentSuccessSub: 'Demo payment completed safely. No real money was transferred.',
-    paymentRejectedTitle: 'Payment Stopped by Family Guard',
-    paymentRejectedSub: 'Your balance is safe. No money was deducted.',
-    doneHomeBtn: 'Back to Home',
-    viewHistoryBtn: 'View in History',
-    proceedToAmountBtn: 'Proceed to Enter Amount',
-    qrVerifiedMerchant: 'Verified Merchant QR',
-    qrUnknownWarning: 'Warning: This QR belongs to an unknown recipient!',
-    noTxnsFound: 'No matching transactions found.',
-    txnRefLabel: 'Reference ID',
-    txnDateLabel: 'Date & Time',
-    txnStatusLabel: 'Status',
-    txnSafetyLabel: 'Safety Summary',
-    reportSimBanner: 'Simulated In-App Report: For demonstration only. No real bank or cybercrime complaint is filed.',
-    chooseReasonLabel: 'Why are you reporting this transaction?',
-    reasonWrongPerson: 'I paid the wrong person',
-    reasonFraud: 'I suspect fraud',
-    reasonNotReceived: 'Money was deducted but not received',
-    reasonUnauthorized: 'I did not authorize this payment',
-    reportNoteLabel: 'Extra details (optional)',
-    reportNotePlaceholder: 'Briefly describe what happened...',
-    submitReportBtn: 'Submit Simulated Report',
-    reportSuccessTitle: 'Simulated Report Submitted',
-    reportSuccessSub: 'Your in-app complaint has been recorded for demonstration.',
-    complaintRefLabel: 'Mock Complaint Reference',
-    upiCopiedToast: 'Your simulated UPI ID was copied!',
-    familySavedToast: 'Trusted Family Guard updated.',
-    demoResetToast: 'Demo data restored to defaults.',
-    largeTextOnToast: 'Large Text Mode enabled',
-    largeTextOffToast: 'Standard Text Size restored',
-    paymentCancelledToast: 'Payment safely cancelled. No money was sent.'
-  },
-
-  hi: {
-    prototypeBadge: 'सुरक्षापे • सुरक्षित UPI भुगतान',
-    welcomeTagline: 'आपका पैसा। आपकी सुरक्षा।',
-    chooseLanguage: 'अपनी भाषा चुनें / Choose Your Language',
-    howItProtects: 'सुरक्षापे (SurakshaPay) आपको कैसे बचाता है',
-    prot1Title: 'पैसे भेजने से पहले असली नाम देखें',
-    prot1Desc: 'पेमेंट से पहले सामने वाले का बैंक नाम और UPI ID साफ़ दिखता है।',
-    prot2Title: 'तुरंत धोखाधड़ी (स्कैम) चेतावनी',
-    prot2Desc: 'अनजान ID या झूठे कैशबैक मांगने पर तुरंत अलर्ट देता है।',
-    prot3Title: 'परिवार की भरोसेमंद मंज़ूरी',
-    prot3Desc: 'बड़े या संदिग्ध पेमेंट से पहले परिवार के सदस्य की जांच।',
-    continueBtn: 'आगे बढ़ें',
-    simDisclaimerShort: 'डेमो प्रोटोटाइप: कोई असली बैंक खाता या UPI पिन उपयोग नहीं होता।',
-    simChip: 'डेमो',
-    welcomeBack: 'सुरक्षित पेमेंट मोड',
-    greetingNamaste: 'नमस्ते, अभिषेक',
-    shieldActive: 'सुरक्षित',
-    availableBalance: 'उपलब्ध बैलेंस (सिमुलेटेड)',
-    sendMoney: 'पैसे भेजें',
-    scanQR: 'QR स्कैन करें',
-    requestMoney: 'पैसे मंगाएं',
-    safetyCardTitle: 'सुरक्षा शील्ड: सक्रिय है',
-    safetyCardDesc: 'स्कैम जांच, नाम सत्यापन और बड़े पेमेंट की सुरक्षा चालू है।',
-    goldenRule: 'सुनहरा नियम: पैसे पाने के लिए कभी पिन डालने या पैसे भेजने की ज़रूरत नहीं होती।',
-    trustedFamilyTitle: 'परिवार सुरक्षा (Family Guard)',
-    manageBtn: 'बदलें',
-    recentContacts: 'भरोसेमंद संपर्क',
-    sendNewBtn: 'नया UPI लिखें',
-    recentTransactions: 'हाल के लेन-देन',
-    viewAll: 'सभी देखें',
-    navHome: 'होम',
-    navHistory: 'इतिहास',
-    navProfile: 'प्रोफ़ाइल',
-    backBtn: 'वापस',
-    cancelBtn: 'रद्द करें',
-    sendMoneyTitle: 'पैसे भेजें',
-    step1Heading: 'आप किसे पैसे भेज रहे हैं?',
-    step1Subtext: 'नीचे से संपर्क चुनें या ध्यान से UPI ID लिखें।',
-    enterUpiLabel: 'UPI ID लिखें',
-    verifyBtn: 'जांचें',
-    quickDemoTests: 'तुरंत टेस्ट करने के लिए:',
-    chipUnknown: 'अनजान UPI',
-    chipSuspicious: 'संदिग्ध ID',
-    chipCollect: 'कलेक्ट रिक्वेस्ट',
-    savedContacts: 'सहेजे गए भरोसेमंद संपर्क',
-    step2Heading: 'प्राप्तकर्ता का विवरण जांचें',
-    step2Subtext: 'पक्का करें कि आप इसी सही व्यक्ति को पैसे भेज रहे हैं।',
-    confirmRecipientBtn: 'हाँ, यह सही है — आगे बढ़ें',
-    changeRecipientBtn: 'किसी और को चुनें',
-    enterAmountLabel: 'राशि लिखें (₹)',
-    paymentPurposeLabel: 'पेमेंट का कारण',
-    purposeGroceries: 'किराना',
-    purposeMedical: 'दवाई',
-    purposeFamily: 'परिवार',
-    purposeBill: 'बिल',
-    reviewPaymentBtn: 'पेमेंट की समीक्षा करें',
-    step4Heading: 'पैसे भेजने से पहले जांचें',
-    step4Subtext: 'हर जानकारी ध्यान से पढ़ें। कभी जल्दबाज़ी न करें।',
-    noPinNotice: 'डेमो सूचना: यहाँ कोई UPI पिन नहीं मांगा जाता और असली पैसे नहीं कटते।',
-    confirmPaymentBtn: 'डेमो पेमेंट की पुष्टि करें',
-    scanQRTitle: 'सुरक्षित QR स्कैनर',
-    qrRuleBanner: 'पैसे भेजने वाला QR कोड स्कैन करने से आपको पैसे नहीं मिलते।',
-    qrCameraNote: 'सिमुलेटेड QR स्कैनर — कैमरा चालू नहीं किया गया है',
-    qrPermissionText: 'कैमरा अनुमति जानकारी: असली ऐप में कैमरा केवल QR स्कैन करते समय चलता है और पेमेंट से पहले नाम जांचता है।',
-    simQrSafeBtn: 'स्कैन टेस्ट: सत्यापित किराना स्टोर',
-    simQrUnknownBtn: 'स्कैन टेस्ट: अनजान व्यक्ति का QR',
-    requestMoneyTitle: 'पैसे मंगाएं',
-    safeToReceiveBadge: 'पैसे पाना हमेशा सुरक्षित होता है',
-    yourUpiTitle: 'आपका सत्यापित UPI ID',
-    copyBtn: 'कॉपी करें',
-    receiveExplanation: 'किसी से पैसे पाने के लिए बस अपना UPI ID साझा करें। पैसे पाने के लिए कभी किसी रिक्वेस्ट को मंज़ूर करने या पिन डालने की ज़रूरत नहीं होती।',
-    scamAlertDemoTag: 'हैकथॉन स्कैम डेमो',
-    fakeCollectTitle: 'नकली कलेक्ट रिक्वेस्ट का उदाहरण',
-    fakeCollectDesc: 'ठग अक्सर इनाम या कैशबैक के नाम पर "Collect Request" भेजते हैं। देखें सुरक्षापे कैसे बचाता है:',
-    testCollectBtn: 'इस कलेक्ट रिक्वेस्ट को टेस्ट करें',
-    familyApprovalTitle: 'परिवार की मंज़ूरी',
-    historyTitle: 'लेन-देन का इतिहास',
-    searchPlaceholder: 'नाम, UPI ID या कारण से खोजें',
-    filterAll: 'सभी',
-    filterSuccess: 'सफल',
-    filterPending: 'बाकी (Pending)',
-    filterFailed: 'असफल',
-    txnDetailsTitle: 'लेन-देन का विवरण',
-    reportTitle: 'शिकायत / रिपोर्ट करें',
-    profileTitle: 'प्रोफ़ाइल और सुरक्षा',
-    simAccountTag: 'सिमुलेटेड डेमो खाता',
-    accessibilityHeading: 'भाषा और पढ़ने में आसानी',
-    languageLabel: 'ऐप की भाषा',
-    languageDesc: 'अंग्रेज़ी और हिन्दी के बीच बदलें',
-    largeTextLabel: 'बड़े अक्षर (Large Text)',
-    largeTextDesc: 'पढ़ने में आसान बड़े अक्षर और बटन',
-    familySettingsHeading: 'परिवार सुरक्षा सेटिंग्स',
-    editBtn: 'बदलें',
-    demoControlsHeading: 'डेमो नियंत्रण',
-    viewWelcomeBtn: 'स्वागत स्क्रीन फिर से देखें',
-    resetDemoBtn: 'डेमो डेटा रीसेट करें',
-    prototypeFullDisclaimer: 'अस्वीकरण: सुरक्षापे एक हैकथॉन प्रोटोटाइप है। इसमें कोई असली बैंक खाता, UPI पिन, SMS या असली पेमेंट शामिल नहीं है।',
-    scamModalHeadline: 'रुकें! आप किसी अनजान व्यक्ति को पैसे भेज रहे हैं।',
-    scamRuleHighlight: 'पैसे पाने के लिए कभी पैसे भेजने की ज़रूरत नहीं होती।',
-    cancelPaymentBtn: 'पेमेंट रद्द करें',
-    continueAnywayBtn: 'मैं समझ गया, आगे बढ़ें',
-    familyModalTitle: 'भरोसेमंद परिवार सदस्य',
-    familyNameLabel: 'परिवार के सदस्य का नाम',
-    familyRelationLabel: 'रिश्ता',
-    familyPhoneLabel: 'फ़ोन नंबर',
-    familyThresholdLabel: 'इससे अधिक राशि पर मंज़ूरी लें (₹)',
-    approveUnusualLabel: 'असामान्य पेमेंट पर मंज़ूरी',
-    approveUnusualDesc: 'स्कैम चेतावनी वाले पेमेंट पर परिवार से पूछें',
-    familyModalSimNote: 'सिमुलेटेड सेटिंग: कोई असली SMS या बैंक अलर्ट नहीं भेजा जाता।',
-    saveFamilyBtn: 'परिवार सुरक्षा सहेजें',
-
-    // Dynamic strings
-    switchLangBtnText: 'English',
-    statusSuccess: 'सफल',
-    statusPending: 'लंबित (Pending)',
-    statusFailed: 'असफल',
-    reportDisputeBtn: 'शिकायत / रिपोर्ट',
-    reportedBadge: 'रिपोर्ट दर्ज है',
-    verifiedMatchBanner: 'सत्यापित: प्राप्तकर्ता का नाम बैंक रिकॉर्ड से मेल खाता है।',
-    unknownRecipientBanner: 'सावधान: यह अनजान या नया प्राप्तकर्ता है। ध्यान से जांचें।',
-    suspiciousRecipientBanner: 'बड़ा खतरा: यह UPI ID संदिग्ध / धोखाधड़ी सूची में है!',
-    invalidUpiError: 'कृपया सही UPI ID लिखें (उदाहरण: name@okicici)।',
-    invalidAmountError: 'कृपया ₹1 से अपने बैलेंस के बीच सही राशि लिखें।',
-    insufficientBalanceError: 'यह राशि आपके उपलब्ध डेमो बैलेंस से अधिक है।',
-    familyActiveDesc: 'इससे ऊपर मंज़ूरी:',
-    familyNotSet: 'अभी कोई परिवार सदस्य नहीं जोड़ा गया है।',
-    addFamilyNow: 'सदस्य जोड़ें',
-    payingLabel: 'प्राप्तकर्ता',
-    upiIdLabel: 'UPI ID',
-    bankNameLabel: 'बैंक का नाम',
-    amountLabel: 'राशि',
-    purposeLabel: 'कारण',
-    safetyCheckLabel: 'सुरक्षा जांच',
-    safetyNormalPass: 'सुरक्षित • सत्यापित प्राप्तकर्ता',
-    safetyCautionPass: 'चेतावनी के बाद आगे बढ़े',
-    riskDetectedHeader: 'सुरक्षापे ने यह पेमेंट क्यों रोका:',
-    riskUnknown: 'यह व्यक्ति आपके सहेजे गए संपर्कों में नहीं है।',
-    riskSuspicious: 'यह UPI ID हमारे धोखाधड़ी डेटाबेस में संदिग्ध पाई गई है।',
-    riskLargeAmount: 'यह बहुत बड़ी राशि है (₹10,000 या अधिक)।',
-    riskCollect: 'यह एक Collect Request है — इसे मानने पर आपके खाते से पैसे कटेंगे।',
-    riskKeyword: 'पेमेंट के कारण में ठगी से जुड़े शब्द हैं (जैसे कैशबैक, इनाम या फीस)।',
-    familyRequiredTitle: 'परिवार की मंज़ूरी ज़रूरी है',
-    familyRequiredDesc: 'आपके पैसों की सुरक्षा के लिए इस पेमेंट पर परिवार के सदस्य की जांच आवश्यक है।',
-    familyReasonThreshold: 'राशि आपकी तय सीमा से अधिक है:',
-    familyReasonUnusual: 'यह पेमेंट असामान्य या जोखिम भरा पाया गया है।',
-    familySimNotice: 'केवल ऐप के अंदर सिमुलेटेड मंज़ूरी। कोई असली SMS या बैंक अप्रूवल नहीं भेजा जाता।',
-    sendApprovalReqBtn: 'सिमुलेटेड मंज़ूरी अनुरोध भेजें',
-    pendingApprovalTitle: 'परिवार की मंज़ूरी का इंतज़ार',
-    pendingApprovalDesc: 'एक डेमो मंज़ूरी सूचना भेजी गई है:',
-    simApproverHeading: 'हैकथॉन डेमो: परिवार सदस्य का दृश्य',
-    approveAsBtn: 'मंज़ूर करें:',
-    rejectAsBtn: 'रोकें (अस्वीकार):',
-    paymentSuccessTitle: 'डेमो पेमेंट सफल रहा!',
-    paymentSuccessSub: 'सिमुलेटेड पेमेंट सुरक्षित पूरा हुआ। कोई असली पैसा नहीं कटा।',
-    paymentRejectedTitle: 'परिवार सुरक्षा द्वारा पेमेंट रोका गया',
-    paymentRejectedSub: 'आपका बैलेंस सुरक्षित है। कोई पैसा नहीं कटा।',
-    doneHomeBtn: 'होम पर जाएं',
-    viewHistoryBtn: 'इतिहास में देखें',
-    proceedToAmountBtn: 'राशि भरने के लिए आगे बढ़ें',
-    qrVerifiedMerchant: 'सत्यापित दुकानदार QR',
-    qrUnknownWarning: 'चेतावनी: यह QR किसी अनजान व्यक्ति का है!',
-    noTxnsFound: 'कोई लेन-देन नहीं मिला।',
-    txnRefLabel: 'रेफरेंस नंबर',
-    txnDateLabel: 'दिनांक और समय',
-    txnStatusLabel: 'स्थिति',
-    txnSafetyLabel: 'सुरक्षा जानकारी',
-    reportSimBanner: 'सिमुलेटेड इन-ऐप रिपोर्ट: केवल प्रदर्शन के लिए। कोई असली बैंक या पुलिस शिकायत दर्ज नहीं होती।',
-    chooseReasonLabel: 'आप इस लेन-देन की शिकायत क्यों कर रहे हैं?',
-    reasonWrongPerson: 'मैंने गलत व्यक्ति को पैसे भेज दिए',
-    reasonFraud: 'मुझे धोखाधड़ी (फ्रॉड) का शक है',
-    reasonNotReceived: 'पैसे कट गए लेकिन सामने वाले को नहीं मिले',
-    reasonUnauthorized: 'मैंने यह पेमेंट नहीं किया था',
-    reportNoteLabel: 'अतिरिक्त जानकारी (वैकल्पिक)',
-    reportNotePlaceholder: 'संक्षेप में लिखें कि क्या हुआ...',
-    submitReportBtn: 'सिमुलेटेड रिपोर्ट भेजें',
-    reportSuccessTitle: 'सिमुलेटेड रिपोर्ट दर्ज हो गई',
-    reportSuccessSub: 'आपकी डेमो शिकायत ऐप में सहेज ली गई है।',
-    complaintRefLabel: 'डेमो शिकायत नंबर',
-    upiCopiedToast: 'आपका डेमो UPI ID कॉपी हो गया!',
-    familySavedToast: 'परिवार सुरक्षा सेटिंग सहेजी गई।',
-    demoResetToast: 'डेमो डेटा शुरू वाली स्थिति में आ गया।',
-    largeTextOnToast: 'बड़े अक्षर (Large Text) चालू किए गए',
-    largeTextOffToast: 'सामान्य अक्षर आकार चालू किया गया',
-    paymentCancelledToast: 'पेमेंट सुरक्षित रद्द किया गया। कोई पैसा नहीं कटा।'
-  }
-};
-
-// ============================================================================
-// 3. APPLICATION STATE & LOCALSTORAGE HELPERS
-// ============================================================================
-let state = loadState();
-
-// Ephemeral UI navigation & active payment draft state
-const ui = {
-  currentView: 'home',
-  previousView: 'home',
-  sendStep: 1,
-  historyFilter: 'all',
-  historySearch: '',
-  selectedTxnId: null,
-  reportTxnId: null,
-  pendingFamilyTxnId: null,
-  draftPayment: null, // { recipient, amount, purpose, isCollectRequest, risk }
-  scamContinueHandler: null
-};
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return getDefaultState();
-    const parsed = JSON.parse(raw);
+  // Default state matching every detail observed in the reference video
+  function createDefaultState() {
     return {
-      ...getDefaultState(),
-      ...parsed,
-      familyGuard: {
-        ...getDefaultState().familyGuard,
-        ...(parsed.familyGuard || {})
+      user: {
+        name: 'DARSH VAISHNAV',
+        phone: '9316491565',
+        email: 'davaishnav2008@gmail.com',
+        upiId: 'davaishnav2008@okicici',
+        language: 'English'
       },
-      transactions: Array.isArray(parsed.transactions) && parsed.transactions.length
-        ? parsed.transactions.map((txn) => (
-          txn.status === 'pending' && /family approval/i.test(txn.safetyNote || '')
-            ? { ...txn, approvalRequested: true }
-            : txn
-        ))
-        : createDefaultTransactions()
+      banks: [], // Starts empty: "Finish your setup / Add bank account"
+      cards: [],
+      rewardsTotal: 0,
+      pocketMoney: {
+        balance: 202,
+        limit: 5000,
+        payer: 'alpesh vaishnav',
+        resetsOn: '8 Dec',
+        youPayFor: []
+      },
+      flexWaitlistJoined: false,
+      cibilChecked: false,
+      cibilScore: 784,
+      appLocked: false,
+      savedBillers: [],
+      contacts: [
+        {
+          id: 'gsrtc',
+          shortName: 'GUJARAT STATE RO...',
+          fullName: 'GUJARAT STATE ROAD TRANSPORT CORPORATION',
+          initial: 'G',
+          color: '#B83B28',
+          phone: '',
+          upi: 'gsrtc.ticket@okicici',
+          isMerchant: true
+        },
+        {
+          id: 'chitt',
+          shortName: 'Chitt',
+          fullName: 'Chitt Hirpara',
+          initial: 'C',
+          color: '#00897B',
+          avatarSvg: 'chitt',
+          phone: '+91 ••••• •2562',
+          upi: 'chitt.hirpara@okaxis',
+          isMerchant: false
+        },
+        {
+          id: 'ansh',
+          shortName: 'ANSH PRIY ADARSHI',
+          fullName: 'ANSH PRIYADARSHI',
+          initial: 'A',
+          color: '#8D8F94',
+          phone: '+91 ••••• •8814',
+          upi: 'ansh.priy@oksbi',
+          isMerchant: false
+        },
+        {
+          id: 'vidit',
+          shortName: 'Vidit',
+          fullName: 'Vidit Shah',
+          initial: 'V',
+          color: '#5E35B1',
+          phone: '+91 ••••• •4409',
+          upi: 'vidit.shah@okhdfcbank',
+          isMerchant: false
+        },
+        {
+          id: 'dev',
+          shortName: 'Dev',
+          fullName: 'Dev Kachhadiya',
+          initial: 'D',
+          color: '#37474F',
+          avatarSvg: 'dev',
+          phone: '+91 ••••• •7731',
+          upi: 'dev.kachhadiya@okicici',
+          isMerchant: false
+        },
+        {
+          id: 'thakor',
+          shortName: 'THAKOR RANJITBH...',
+          fullName: 'THAKOR RANJITBHAI',
+          initial: 'T',
+          color: '#303F9F',
+          phone: '+91 ••••• •9102',
+          upi: 'ranjit.thakor@oksbi',
+          isMerchant: false
+        },
+        {
+          id: 'karan',
+          shortName: 'KARAN RAJUBHAI ...',
+          fullName: 'KARAN RAJUBHAI PATEL',
+          initial: 'K',
+          color: '#455A64',
+          phone: '+91 ••••• •6290',
+          upi: 'karan.patel@okaxis',
+          isMerchant: false
+        },
+        // Extra contacts shown when tapping "More"
+        {
+          id: 'hack4hack',
+          shortName: 'Hack4hack',
+          fullName: 'Hack4hack',
+          initial: 'H',
+          color: '#512DA8',
+          phone: '',
+          upi: 'hack4hack@okicici',
+          isMerchant: true,
+          extra: true
+        },
+        {
+          id: 'bhagyalaxmi',
+          shortName: 'BHAGYALAXMI ...',
+          fullName: 'BHAGYALAXMI CATERERS',
+          initial: 'B',
+          color: '#6D4C41',
+          phone: '',
+          upi: 'bhagyalaxmi@oksbi',
+          isMerchant: true,
+          extra: true
+        },
+        {
+          id: 'alpesh',
+          shortName: 'alpesh vaishnav',
+          fullName: 'alpesh vaishnav',
+          initial: 'A',
+          color: '#1976D2',
+          phone: '+91 ••••• •1104',
+          upi: 'alpesh.v@okicici',
+          isMerchant: false,
+          extra: true
+        }
+      ],
+      transactions: [
+        {
+          id: 'tx-dec-1',
+          contactId: 'gsrtc',
+          name: 'GUJARAT STATE ROAD TRANSPORT CORPORATION',
+          amount: 412,
+          monthKey: '2026-12',
+          monthYear: '2026',
+          monthLabel: 'December',
+          dateText: '1 December',
+          shortDate: '1 Dec',
+          timeLabel: 'Tuesday, 10:57 am',
+          method: 'UPI Circle',
+          paidByLabel: 'alpesh paid for you',
+          status: 'Paid',
+          upiRef: '633519084112'
+        },
+        {
+          id: 'tx-dec-2',
+          contactId: 'gsrtc',
+          name: 'GUJARAT STATE ROAD TRANSPORT CORPORATION',
+          amount: 412,
+          monthKey: '2026-12',
+          monthYear: '2026',
+          monthLabel: 'December',
+          dateText: '1 December',
+          shortDate: '1 Dec',
+          timeLabel: 'Tuesday, 10:57 am',
+          method: 'UPI Circle',
+          paidByLabel: 'alpesh paid for you',
+          status: 'Paid',
+          upiRef: '633519084111'
+        },
+        {
+          id: 'tx-dec-3',
+          contactId: 'gsrtc',
+          name: 'GUJARAT STATE ROAD TRANSPORT CORPORATION',
+          amount: 412,
+          monthKey: '2026-12',
+          monthYear: '2026',
+          monthLabel: 'December',
+          dateText: '1 December',
+          shortDate: '1 Dec',
+          timeLabel: 'Tuesday, 10:54 am',
+          method: 'UPI Circle',
+          paidByLabel: 'alpesh paid for you',
+          status: 'Paid',
+          upiRef: '633519084109'
+        },
+        {
+          id: 'tx-nov-1',
+          contactId: 'hack4hack',
+          name: 'Hack4hack',
+          amount: 900,
+          monthKey: '2026-11',
+          monthYear: '2026',
+          monthLabel: 'November',
+          dateText: '29 November',
+          shortDate: '29 Nov',
+          timeLabel: '29 Nov, 6:18 pm',
+          method: 'UPI Circle',
+          paidByLabel: 'alpesh paid for you',
+          status: 'Paid',
+          upiRef: '633398210944'
+        },
+        {
+          id: 'tx-nov-2',
+          contactId: 'dev',
+          name: 'Dev Kachhadiya',
+          amount: 1151,
+          monthKey: '2026-11',
+          monthYear: '2026',
+          monthLabel: 'November',
+          dateText: '28 November',
+          shortDate: '28 Nov',
+          timeLabel: '28 Nov, 8:42 pm',
+          method: 'UPI Circle',
+          paidByLabel: 'alpesh paid for you',
+          status: 'Paid',
+          upiRef: '633210084550'
+        },
+        {
+          id: 'tx-nov-3',
+          contactId: 'bhagyalaxmi',
+          name: 'BHAGYALAXMI CATERERS',
+          amount: 50,
+          monthKey: '2026-11',
+          monthYear: '2026',
+          monthLabel: 'November',
+          dateText: '24 November',
+          shortDate: '24 Nov',
+          timeLabel: '24 Nov, 1:15 pm',
+          method: 'UPI Circle',
+          paidByLabel: 'alpesh paid for you',
+          status: 'Paid',
+          upiRef: '632800412390'
+        },
+        {
+          id: 'tx-nov-4',
+          contactId: 'ansh',
+          name: 'ANSH PRIYADARSHI',
+          amount: 650,
+          monthKey: '2026-11',
+          monthYear: '2026',
+          monthLabel: 'November',
+          dateText: '18 November',
+          shortDate: '18 Nov',
+          timeLabel: '18 Nov, 4:05 pm',
+          method: 'UPI Circle',
+          paidByLabel: 'alpesh paid for you',
+          status: 'Paid',
+          upiRef: '632200894122'
+        },
+        {
+          id: 'tx-nov-5',
+          contactId: 'vidit',
+          name: 'Vidit Shah',
+          amount: 831,
+          monthKey: '2026-11',
+          monthYear: '2026',
+          monthLabel: 'November',
+          dateText: '12 November',
+          shortDate: '12 Nov',
+          timeLabel: '12 Nov, 9:22 pm',
+          method: 'UPI Circle',
+          paidByLabel: 'alpesh paid for you',
+          status: 'Paid',
+          upiRef: '631689041233'
+        },
+        {
+          id: 'tx-oct-1',
+          contactId: 'chitt',
+          name: 'Chitt Hirpara',
+          amount: 243,
+          monthKey: '2026-10',
+          monthYear: '2026',
+          monthLabel: 'October',
+          dateText: '16 October',
+          shortDate: '16 Oct',
+          timeLabel: '16 Oct, 11:32 am',
+          method: 'UPI Circle',
+          paidByLabel: 'alpesh paid for you',
+          status: 'Paid',
+          upiRef: '629011223344'
+        },
+        {
+          id: 'tx-oct-2',
+          contactId: 'chitt',
+          name: 'Chitt Hirpara',
+          amount: 126,
+          monthKey: '2026-10',
+          monthYear: '2026',
+          monthLabel: 'October',
+          dateText: '9 October',
+          shortDate: '9 Oct',
+          timeLabel: '9 Oct, 5:14 pm',
+          method: 'UPI Circle',
+          paidByLabel: 'alpesh paid for you',
+          status: 'Paid',
+          upiRef: '628344556677'
+        },
+        {
+          id: 'tx-sep-1',
+          contactId: 'chitt',
+          name: 'Chitt Hirpara',
+          amount: 200,
+          monthKey: '2026-09',
+          monthYear: '2026',
+          monthLabel: 'September',
+          dateText: '19 September',
+          shortDate: '19 Sept',
+          timeLabel: '19 Sept, 3:40 pm',
+          method: 'UPI',
+          paidByLabel: '',
+          status: 'Paid',
+          upiRef: '626299887766'
+        }
+      ],
+      chatMessages: {
+        chitt: [],
+        gsrtc: []
+      },
+      bankTransfers: [],
+      alerts: [
+        {
+          id: 'al-1',
+          kind: 'shield',
+          title: 'Kawach Shield Active',
+          desc: 'Real-time scam detection & verified recipient checks are protecting your UPI.',
+          time: 'Active now',
+          read: false
+        },
+        {
+          id: 'al-2',
+          kind: 'payment',
+          title: 'UPI Circle • alpesh paid for you',
+          desc: '₹412 paid to GUJARAT STATE ROAD TRANSPORT CORPORATION',
+          time: '1 Dec, 10:57 am',
+          read: false
+        },
+        {
+          id: 'al-3',
+          kind: 'shield',
+          title: 'Pocket Money Reset Reminder',
+          desc: '₹202 / ₹5,000 remaining. Monthly limit resets on 8 Dec.',
+          time: '29 Nov',
+          read: true
+        }
+      ]
     };
-  } catch (err) {
-    console.warn('Could not read localStorage state, using defaults.', err);
-    return getDefaultState();
-  }
-}
-
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (err) {
-    console.warn('Could not persist state to localStorage.', err);
-  }
-}
-
-function t(key) {
-  const langTable = I18N[state.language] || I18N.en;
-  return langTable[key] || I18N.en[key] || key;
-}
-
-function formatINR(amount) {
-  return '₹' + Number(amount || 0).toLocaleString('en-IN', {
-    maximumFractionDigits: 2
-  });
-}
-
-function getInitials(name) {
-  const words = (name || 'U').trim().split(/\s+/);
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
-}
-
-function formatCurrentTimestamp() {
-  const now = new Date();
-  const datePart = now.toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric'
-  });
-  const timePart = now.toLocaleTimeString('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true
-  });
-  return `${datePart}, ${timePart}`;
-}
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-// ============================================================================
-// 4. DOM REFERENCES & INITIALIZATION
-// ============================================================================
-const els = {
-  screenOnboarding: document.getElementById('screen-onboarding'),
-  appShell: document.getElementById('app-shell'),
-  appMain: document.getElementById('app-main'),
-  bottomNav: document.getElementById('bottom-nav'),
-  headerLangLabel: document.getElementById('header-lang-label'),
-  btnToggleTextSize: document.getElementById('btn-toggle-textsize'),
-  toggleLargeTextCheckbox: document.getElementById('toggle-large-text'),
-  toast: document.getElementById('toast'),
-  scamModal: document.getElementById('scam-modal'),
-  familyModal: document.getElementById('family-modal')
-};
-
-function initApp() {
-  bindEvents();
-  applyLanguage();
-  applyLargeTextPreference();
-
-  if (state.onboarded) {
-    showMainApp('home');
-  } else {
-    showOnboarding();
-  }
-}
-
-// ============================================================================
-// 5. NAVIGATION & ACCESSIBILITY CONTROLS
-// ============================================================================
-function showOnboarding() {
-  els.screenOnboarding.classList.remove('hidden');
-  els.appShell.classList.add('hidden');
-  syncOnboardingLangButtons();
-}
-
-function showMainApp(initialView = 'home') {
-  els.screenOnboarding.classList.add('hidden');
-  els.appShell.classList.remove('hidden');
-  navigateTo(initialView);
-}
-
-function navigateTo(viewName) {
-  ui.previousView = ui.currentView;
-  ui.currentView = viewName;
-
-  document.querySelectorAll('.view').forEach((v) => {
-    v.classList.toggle('active', v.id === `view-${viewName}`);
-  });
-
-  // Update bottom navigation highlight & visibility
-  const primaryTabs = ['home', 'history', 'profile'];
-  const showBottomNav = primaryTabs.includes(viewName);
-  els.bottomNav.classList.toggle('hidden', !showBottomNav);
-
-  document.querySelectorAll('.bottom-nav .nav-item').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.nav === viewName);
-  });
-
-  els.appMain.scrollTop = 0;
-
-  // Render view-specific dynamic content
-  if (viewName === 'home') renderHome();
-  if (viewName === 'history') renderHistory();
-  if (viewName === 'profile') renderProfile();
-  if (viewName === 'family-details') renderFamilyDetails();
-}
-
-function applyLanguage() {
-  document.documentElement.lang = state.language === 'hi' ? 'hi' : 'en';
-
-  // Update static data-i18n elements
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const key = el.getAttribute('data-i18n');
-    if (key) el.textContent = t(key);
-  });
-
-  // Update header toggle & placeholders
-  els.headerLangLabel.textContent = t('switchLangBtnText');
-  const searchInput = document.getElementById('history-search-input');
-  if (searchInput) searchInput.placeholder = t('searchPlaceholder');
-
-  syncOnboardingLangButtons();
-  syncProfileLangButtons();
-
-  // Re-render dynamic screens so translated labels appear immediately
-  renderHome();
-  renderHistory();
-  renderProfile();
-  if (ui.currentView === 'family-details') renderFamilyDetails();
-  if (ui.currentView === 'send') {
-    if (ui.sendStep === 1) renderSendContacts();
-    if (ui.sendStep === 2) renderStep2Verify();
-    if (ui.sendStep === 3) renderStep3Banner();
-    if (ui.sendStep === 4) renderStep4Review();
-  }
-  if (ui.currentView === 'txn-detail' && ui.selectedTxnId) {
-    renderTxnDetail(ui.selectedTxnId);
-  }
-  if (ui.currentView === 'family-approval' && ui.draftPayment) {
-    renderFamilyApprovalScreen(Boolean(ui.pendingFamilyTxnId));
-  }
-}
-
-function syncOnboardingLangButtons() {
-  document.querySelectorAll('[data-lang-choice]').forEach((btn) => {
-    const active = btn.dataset.langChoice === state.language;
-    btn.classList.toggle('active', active);
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-  });
-}
-
-function syncProfileLangButtons() {
-  document.querySelectorAll('[data-profile-lang]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.profileLang === state.language);
-  });
-}
-
-function applyLargeTextPreference() {
-  document.body.classList.toggle('large-text', Boolean(state.largeText));
-  els.btnToggleTextSize.classList.toggle('active', Boolean(state.largeText));
-  els.toggleLargeTextCheckbox.checked = Boolean(state.largeText);
-}
-
-let toastTimer = null;
-function showToast(message) {
-  els.toast.textContent = message;
-  els.toast.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    els.toast.classList.add('hidden');
-  }, 2600);
-}
-
-// ============================================================================
-// 6. HOME DASHBOARD RENDERING
-// ============================================================================
-function renderHome() {
-  const balanceEl = document.getElementById('home-balance-display');
-  balanceEl.textContent = state.hideBalance ? '₹ ••••••' : formatINR(state.balance);
-
-  // Trusted Family Member Home Card
-  const familyContainer = document.getElementById('home-family-content');
-  const fg = state.familyGuard;
-  if (fg && fg.name) {
-    familyContainer.innerHTML = `
-      <div class="family-summary-row">
-        <div>
-          <strong>${escapeHtml(fg.name)} (${escapeHtml(fg.relation)})</strong>
-          <span>${escapeHtml(t('familyActiveDesc'))} ${formatINR(fg.threshold)}</span>
-        </div>
-        <span class="threshold-badge">&gt; ${formatINR(fg.threshold)}</span>
-      </div>
-    `;
-  } else {
-    familyContainer.innerHTML = `
-      <div class="family-summary-row">
-        <span>${escapeHtml(t('familyNotSet'))}</span>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-home-add-family">${escapeHtml(t('addFamilyNow'))}</button>
-      </div>
-    `;
-    const addBtn = document.getElementById('btn-home-add-family');
-    if (addBtn) addBtn.addEventListener('click', openFamilyModal);
   }
 
-  // Recent Contacts Strip
-  const contactsStrip = document.getElementById('home-contacts-strip');
-  contactsStrip.innerHTML = MOCK_CONTACTS.map((c) => `
-    <button type="button" class="contact-chip-card" data-quick-contact="${escapeHtml(c.id)}">
-      <span class="avatar ${escapeHtml(c.tone)}">${escapeHtml(c.initials)}</span>
-      <span class="contact-chip-name">${escapeHtml(c.name.split(' ')[0])}</span>
-    </button>
-  `).join('');
+  let state = loadState();
+  let peopleExpanded = false;
+  let subscreenStack = [];
+  let activeChatContactId = null;
+  let activeBillerCategory = null;
+  let activePocketTab = 'paying-you';
+  let txnFilter = { status: 'All', method: 'All', query: '' };
+  let searchPlaceholderIdx = 0;
 
-  contactsStrip.querySelectorAll('[data-quick-contact]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const contact = MOCK_CONTACTS.find((c) => c.id === btn.dataset.quickContact);
-      if (contact) startSendFlowWithRecipient(contact);
-    });
-  });
-
-  // Recent Transactions (last 4)
-  const recentContainer = document.getElementById('home-recent-txns');
-  const recentTxns = state.transactions.slice(0, 4);
-  recentContainer.innerHTML = recentTxns.map(renderTransactionCardHtml).join('');
-  attachTxnCardListeners(recentContainer);
-}
-
-function renderFamilyDetails() {
-  const container = document.getElementById('family-details-content');
-  const fg = state.familyGuard;
-  if (!container) return;
-  if (!fg || !fg.name) {
-    container.innerHTML = `<div class="card"><h3 class="step-heading">Add a trusted family member</h3><p class="step-subtext">Choose someone you trust to help review important payments.</p><button type="button" class="btn btn-primary btn-block" id="btn-details-add-family">Add family member</button></div>`;
-    document.getElementById('btn-details-add-family').addEventListener('click', openFamilyModal);
-    return;
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.alerts)) {
+          parsed.alerts = createDefaultState().alerts;
+        }
+        return parsed;
+      }
+    } catch (e) {}
+    return createDefaultState();
   }
-  const pendingRequests = state.transactions.filter((txn) => txn.status === 'pending' && txn.approvalRequested);
-  const pendingHtml = pendingRequests.length
-    ? `<div class="card approval-requests-card"><div class="card-header-row"><h3 class="settings-heading">Approval requests</h3><span class="count-pill">${pendingRequests.length}</span></div><p class="step-subtext">Review each request. Your OTP is required before money can be sent.</p>${pendingRequests.map((txn) => `<div class="approval-request-row"><div><strong>${escapeHtml(txn.recipientName)}</strong><span>${formatINR(txn.amount)} · ${escapeHtml(txn.purpose)}</span></div><button type="button" class="btn btn-primary btn-sm" data-review-request="${escapeHtml(txn.id)}">Review</button></div>`).join('')}</div>`
-    : `<div class="card no-requests-card"><strong>No approval requests right now</strong><p class="step-subtext">Requests above ${formatINR(fg.threshold)} will appear here.</p></div>`;
-  container.innerHTML = `
-    <div class="card family-hero-card"><span class="family-status-pill">Family Guard active</span><h3>${escapeHtml(fg.name)}</h3><p>${escapeHtml(fg.relation)} · ${escapeHtml(fg.phone)}</p></div>
-    <div class="card"><h3 class="settings-heading">Protection settings</h3><div class="family-detail-list"><div><span>Approval needed above</span><strong>${formatINR(fg.threshold)}</strong></div><div><span>Unusual payment check</span><strong>${fg.approveUnusual ? 'On' : 'Off'}</strong></div><div><span>Contact method</span><strong>Family approval request</strong></div></div></div>
-    ${pendingHtml}
-    <div class="card"><h3 class="settings-heading">How your Family Guard helps</h3><ul class="family-protection-list"><li>Reviews higher-value payments before they are completed.</li><li>Adds an extra check when a payment looks unusual or risky.</li><li>Lets you cancel a payment if something does not look right.</li></ul></div>
-    <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-details-edit-family">Edit Family Guard</button>`;
-  document.getElementById('btn-details-edit-family').addEventListener('click', openFamilyModal);
-  container.querySelectorAll('[data-review-request]').forEach((btn) => btn.addEventListener('click', () => openGuardianRequest(btn.dataset.reviewRequest)));
-}
 
-// ============================================================================
-// 7. SEND MONEY FLOW (4 STEPS) & RECIPIENT RESOLUTION
-// ============================================================================
-function startSendFlow(step = 1) {
-  ui.draftPayment = {
-    recipient: null,
-    amount: 0,
-    purpose: 'Groceries & Daily Needs',
-    isCollectRequest: false,
-    risk: null
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  // ========================================================================
+  // CATALOG DATA FROM THE VIDEO
+  // ========================================================================
+
+  const MOBILE_OPERATORS = [
+    { name: 'Jio Prepaid', code: 'Jio', color: '#0A2885' },
+    { name: 'Airtel Prepaid', code: 'airtel', color: '#E40000' },
+    { name: 'Vi Prepaid', code: 'Vi', color: '#EE2737' },
+    { name: 'BSNL Prepaid', code: 'BSNL', color: '#0066B2' },
+    { name: 'MTNL Mumbai Prepaid', code: 'MTNL', color: '#1B5E20' },
+    { name: 'MTNL Delhi Prepaid', code: 'MTNL', color: '#1B5E20' }
+  ];
+
+  const BILLER_CATALOG = {
+    electricity: {
+      placeholder: 'Search suppliers',
+      suggestedTitle: 'Suggested',
+      allTitle: 'All electricity suppliers',
+      suggested: [
+        { name: 'Torrent Power', badge: 'TP', color: '#005691' },
+        { name: 'Paschim Gujrat Vij (PGVCL)', badge: 'PGVCL', color: '#C2185B' },
+        { name: 'Madhya Gujrat Vij (MGVCL)', badge: 'MGVCL', color: '#D32F2F' },
+        { name: 'Uttar Gujarat Vij (UGVCL)', badge: 'UGVCL', color: '#E65100' },
+        { name: 'Dakshin Gujarat Vij (DGVCL)', badge: 'DGVCL', color: '#1565C0' },
+        { name: 'GIFT Power', badge: 'GIFT', color: '#2E7D32' },
+        { name: 'Spurt Electric', badge: 'SE', color: '#212121' },
+        { name: 'Vaghani Energy', badge: 'VE', color: '#455A64' }
+      ],
+      all: [
+        { name: 'Adani Electricity', badge: 'adani', color: '#0B57D0' },
+        { name: 'Adani Electricity (SEEPZ)', badge: 'adani', color: '#0B57D0' },
+        { name: 'Ajmer Vidyut Vitran Nigam (AVVNL)', badge: 'AVVNL', color: '#5E35B1' },
+        { name: 'BESCOM - Bangalore Electricity', badge: 'BESCOM', color: '#00838F' },
+        { name: 'Mahavitaran (MSEDCL)', badge: 'MSEDCL', color: '#EF6C00' },
+        { name: 'Tata Power - Mumbai', badge: 'TATA', color: '#1565C0' }
+      ],
+      fieldLabel: 'Consumer Number'
+    },
+    dth: {
+      placeholder: 'Search DTH service providers',
+      suggestedTitle: 'Suggested',
+      allTitle: 'All DTH / cable providers',
+      suggested: [
+        { name: 'Tata Play DTH (formerly Tata Sky)', badge: 'TATA', color: '#8E24AA' },
+        { name: 'Airtel Digital TV', badge: 'airtel', color: '#E40000' },
+        { name: 'D2H', badge: 'd2h', color: '#5E35B1' },
+        { name: 'Sun Direct', badge: 'SUN', color: '#F57C00' },
+        { name: 'Dish TV', badge: 'dish', color: '#E65100' }
+      ],
+      all: [
+        { name: 'ACT Digital TV', badge: 'A', color: '#146C2E' },
+        { name: 'Airtel Digital TV', badge: 'A', color: '#E40000' },
+        { name: 'Alka Vishwadarshan', badge: 'A', color: '#146C2E' },
+        { name: 'Amrita Cable Networks', badge: 'A', color: '#146C2E' },
+        { name: 'Angel Cable And Broadband Service', badge: 'A', color: '#146C2E' },
+        { name: 'Ansari Cable TV', badge: 'A', color: '#146C2E' },
+        { name: 'Arihant Network (TV)', badge: 'A', color: '#146C2E' },
+        { name: 'Aryan Cable Network', badge: 'A', color: '#146C2E' },
+        { name: 'Asianet Digital TV', badge: 'A', color: '#146C2E' },
+        { name: 'Ayyappa Swamy Siti Cable Network', badge: 'A', color: '#146C2E' },
+        { name: 'BCN Digital', badge: 'B', color: '#146C2E' }
+      ],
+      fieldLabel: 'Subscriber ID / Registered Mobile'
+    },
+    fastag: {
+      placeholder: 'Search FASTag banks',
+      suggestedTitle: 'Popular banks',
+      allTitle: 'All FASTag banks',
+      suggested: [
+        { name: 'IDFC FIRST FASTag', badge: 'IDFC', color: '#9D1D27' },
+        { name: 'ICICI FASTag', badge: 'ICICI', color: '#B02A30' },
+        { name: 'IndusInd FASTag', badge: 'Indus', color: '#8D1B22' },
+        { name: 'Kotak FASTag', badge: 'Kotak', color: '#ED1C24' },
+        { name: 'Airtel Payments', badge: 'airtel', color: '#E40000' },
+        { name: 'HDFC Bank FASTag', badge: 'HDFC', color: '#004C8F' }
+      ],
+      all: [
+        { name: 'AU NETC FASTag', badge: 'AU', color: '#6A1B9A' },
+        { name: 'Airtel Payments Bank FASTag', badge: 'airtel', color: '#E40000' },
+        { name: 'Axis Bank FASTag', badge: 'AXIS', color: '#97144D' },
+        { name: 'Bajaj Pay FASTag', badge: 'B', color: '#0066B2' },
+        { name: 'Bandhan Bank FASTag', badge: 'BB', color: '#C62828' },
+        { name: 'Bank of Maharashtra FASTag', badge: 'BOM', color: '#0277BD' }
+      ],
+      fieldLabel: 'Vehicle Registration Number'
+    },
+    postpaid: {
+      placeholder: 'Search mobile operators',
+      suggestedTitle: '',
+      allTitle: 'All mobile operators',
+      suggested: [],
+      all: [
+        { name: 'Airtel Postpaid Mobile', badge: 'airtel', color: '#E40000' },
+        { name: 'BSNL Postpaid Mobile', badge: 'BSNL', color: '#0066B2' },
+        { name: 'Jio Postpaid Mobile', badge: 'Jio', color: '#0A2885' },
+        { name: 'MTNL Delhi - Dolphin', badge: 'MTNL', color: '#1B5E20' },
+        { name: 'MTNL Dolphin - Mumbai Postpaid Mobile', badge: 'MTNL', color: '#1B5E20' },
+        { name: 'Vi Postpaid Mobile', badge: 'Vi', color: '#EE2737' },
+        { name: 'Wiwanet Solution', badge: 'W', color: '#5E35B1' }
+      ],
+      fieldLabel: 'Postpaid Mobile Number'
+    },
+    broadband: {
+      placeholder: 'Search service providers',
+      suggestedTitle: 'Popular providers',
+      allTitle: 'All broadband / landline providers',
+      suggested: [
+        { name: 'JioFiber', badge: 'Jio', color: '#0A2885' },
+        { name: 'Airtel Xstream Fiber', badge: 'airtel', color: '#E40000' },
+        { name: 'ACT Fibernet', badge: 'ACT', color: '#D32F2F' },
+        { name: 'GTPL Broadband', badge: 'GTPL', color: '#0277BD' }
+      ],
+      all: [
+        { name: 'BSNL Broadband / Landline', badge: 'BSNL', color: '#0066B2' },
+        { name: 'Hathway Broadband', badge: 'H', color: '#1565C0' },
+        { name: 'Tikona Infinet', badge: 'T', color: '#E65100' },
+        { name: 'YOU Broadband', badge: 'YOU', color: '#7B1FA2' }
+      ],
+      fieldLabel: 'Account / Landline Number'
+    },
+    creditcards: {
+      placeholder: 'Search banks',
+      suggestedTitle: '',
+      allTitle: 'All banks',
+      suggested: [],
+      all: [
+        { name: 'AU Bank Credit Card', badge: 'AU', color: '#6A1B9A' },
+        { name: 'Axis Bank Credit Card', badge: 'AXIS', color: '#97144D' },
+        { name: 'BOBCARD One Credit Card', badge: 'BOB', color: '#F26522' },
+        { name: 'Bandhan Bank Credit Card', badge: 'BB', color: '#C62828' },
+        { name: 'Bank Of India Credit Card', badge: 'BOI', color: '#EF6C00' },
+        { name: 'Bank of Baroda - Credit Card', badge: 'BOB', color: '#F26522' },
+        { name: 'CSB One Credit Card', badge: 'CSB', color: '#1565C0' },
+        { name: 'CUB Credit Card', badge: 'CUB', color: '#2E7D32' },
+        { name: 'Canara Bank Credit Card', badge: 'CB', color: '#0288D1' },
+        { name: 'DBS Credit Card', badge: 'DBS', color: '#D32F2F' },
+        { name: 'DCB Bank Credit Card', badge: 'DCB', color: '#1976D2' }
+      ],
+      fieldLabel: 'Last 4 digits of Card & Mobile'
+    },
+    gas: {
+      placeholder: 'Search gas providers',
+      suggestedTitle: 'Popular providers',
+      allTitle: 'All gas providers',
+      suggested: [
+        { name: 'Indane Gas (IndianOil)', badge: 'IO', color: '#E65100' },
+        { name: 'HP Gas', badge: 'HP', color: '#0D47A1' },
+        { name: 'Bharat Gas (BPCL)', badge: 'BPCL', color: '#F9A825' }
+      ],
+      all: [
+        { name: 'Adani Total Gas', badge: 'ATG', color: '#0B57D0' },
+        { name: 'Gujarat Gas', badge: 'GG', color: '#2E7D32' },
+        { name: 'Mahanagar Gas', badge: 'MGL', color: '#1565C0' }
+      ],
+      fieldLabel: 'LPG ID / Registered Mobile'
+    }
   };
-  document.getElementById('input-upi-id').value = '';
-  document.getElementById('upi-error-msg').classList.add('hidden');
-  document.getElementById('input-amount').value = '';
-  document.getElementById('amount-error-msg').classList.add('hidden');
-  document.getElementById('input-purpose').value = 'Groceries & Daily Needs';
 
-  setSendStep(step);
-  navigateTo('send');
-  renderSendContacts();
-}
+  const BANK_OPTIONS = [
+    { name: 'State Bank of India', short: 'SBI', code: 'SBI', color: '#1A73E8', balance: 24680 },
+    { name: 'HDFC Bank', short: 'HDFC', code: 'HDFC', color: '#004C8F', balance: 18450 },
+    { name: 'ICICI Bank', short: 'ICICI', code: 'ICICI', color: '#B02A30', balance: 31200 },
+    { name: 'Axis Bank', short: 'Axis', code: 'AXIS', color: '#97144D', balance: 12940 },
+    { name: 'Bank of Baroda', short: 'BOB', code: 'BOB', color: '#F26522', balance: 9650 },
+    { name: 'Kotak Mahindra Bank', short: 'Kotak', code: 'KOTAK', color: '#ED1C24', balance: 15800 }
+  ];
 
-function startSendFlowWithRecipient(recipient, startAtStep = 2, preset = {}) {
-  startSendFlow(startAtStep);
-  ui.draftPayment.recipient = recipient;
-  ui.draftPayment.isCollectRequest = Boolean(preset.isCollectRequest);
-  if (preset.amount) {
-    ui.draftPayment.amount = preset.amount;
-    document.getElementById('input-amount').value = preset.amount;
+  // ========================================================================
+  // UTILITIES
+  // ========================================================================
+
+  function formatINR(num) {
+    return '₹' + Number(num).toLocaleString('en-IN');
   }
-  if (preset.purpose) {
-    ui.draftPayment.purpose = preset.purpose;
-    document.getElementById('input-purpose').value = preset.purpose;
+
+  function showToast(msg) {
+    const el = document.getElementById('gpay-toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), 2500);
   }
-  setSendStep(startAtStep);
-}
 
-function setSendStep(step) {
-  ui.sendStep = step;
-  document.getElementById('send-step-pill').textContent = `${step} / 4`;
-  document.getElementById('send-progress-bar').style.width = `${step * 25}%`;
+  function avatarMarkup(contact, sizeClass = 'avatar-lg') {
+    if (contact && contact.avatarSvg === 'chitt') {
+      return `<span class="${sizeClass}" style="background:linear-gradient(135deg,#00acc1,#ffb300)"><svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="24" r="11" fill="#f3c6a5"/><path d="M21 22c0-7 5-12 11-12s11 5 11 12c-3-4-8-5-11-5s-8 1-11 5z" fill="#1e293b"/><path d="M14 58c2-13 10-19 18-19s16 6 18 19" fill="#0d47a1"/></svg></span>`;
+    }
+    if (contact && contact.avatarSvg === 'dev') {
+      return `<span class="${sizeClass}" style="background:linear-gradient(180deg,#cfd8dc,#90a4ae)"><svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="23" r="9.5" fill="#d7a889"/><path d="M23 20c0-6 4-10 9-10s9 4 9 10" fill="#111827"/><path d="M18 58l4-22h20l4 22" fill="#1f2937"/></svg></span>`;
+    }
+    const letter = contact ? contact.initial : '?';
+    const bg = contact ? contact.color : '#5E35B1';
+    return `<span class="${sizeClass}" style="background:${bg}">${letter}</span>`;
+  }
 
-  document.querySelectorAll('.send-step').forEach((el) => {
-    el.classList.toggle('active', el.id === `send-step-${step}`);
-  });
+  function getContactById(id) {
+    return state.contacts.find((c) => c.id === id) || null;
+  }
 
-  if (step === 1) renderSendContacts();
-  if (step === 2) renderStep2Verify();
-  if (step === 3) renderStep3Banner();
-  if (step === 4) renderStep4Review();
+  function getContactByNameOrCreate(name, upi) {
+    let found = state.contacts.find(
+      (c) => c.fullName.toLowerCase() === name.toLowerCase() || (upi && c.upi === upi)
+    );
+    if (!found) {
+      found = {
+        id: 'c-' + Date.now(),
+        shortName: name.length > 15 ? name.slice(0, 15) + '...' : name,
+        fullName: name,
+        initial: name.trim().charAt(0).toUpperCase() || 'U',
+        color: '#0B57D0',
+        phone: '',
+        upi: upi || `${name.toLowerCase().replace(/[^a-z0-9]/g, '')}@okaxis`,
+        isMerchant: false,
+        extra: true
+      };
+      state.contacts.push(found);
+      saveState();
+    }
+    return found;
+  }
 
-  els.appMain.scrollTop = 0;
-}
+  // ========================================================================
+  // NAVIGATION (TABS + SUBSCREENS + BOTTOM SHEETS)
+  // ========================================================================
 
-function renderSendContacts() {
-  const list = document.getElementById('send-contacts-list');
-  list.innerHTML = MOCK_CONTACTS.map((c) => `
-    <button type="button" class="contact-row-btn" data-select-contact="${escapeHtml(c.id)}">
-      <span class="avatar ${escapeHtml(c.tone)}">${escapeHtml(c.initials)}</span>
-      <div class="contact-row-body">
-        <div class="contact-row-top">
-          <strong class="contact-name">${escapeHtml(c.name)}</strong>
-          <span class="verified-tag">${escapeHtml(c.relation)}</span>
-        </div>
-        <span class="contact-meta">${escapeHtml(c.upiId)} • ${escapeHtml(c.bank)}</span>
+  function switchTab(tabName) {
+    closeAllSubscreens();
+    document.querySelectorAll('.tab-view').forEach((el) => el.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach((el) => el.classList.remove('active'));
+    const view = document.getElementById(`tab-${tabName}`);
+    const navBtn = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+    if (view) view.classList.add('active');
+    if (navBtn) navBtn.classList.add('active');
+    renderAllTabs();
+  }
+
+  function openSubscreen(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!subscreenStack.includes(id)) {
+      subscreenStack.push(id);
+    } else {
+      subscreenStack = subscreenStack.filter((x) => x !== id);
+      subscreenStack.push(id);
+    }
+    el.style.zIndex = String(40 + subscreenStack.length);
+    el.classList.add('open');
+  }
+
+  function closeTopSubscreen() {
+    if (!subscreenStack.length) return;
+    const id = subscreenStack.pop();
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+
+  function closeAllSubscreens() {
+    while (subscreenStack.length) {
+      closeTopSubscreen();
+    }
+  }
+
+  function openSheet(html) {
+    const backdrop = document.getElementById('sheet-backdrop');
+    const content = document.getElementById('bottom-sheet-content');
+    content.innerHTML = html;
+    backdrop.classList.remove('hidden');
+  }
+
+  function closeSheet() {
+    document.getElementById('sheet-backdrop').classList.add('hidden');
+    document.getElementById('bottom-sheet-content').innerHTML = '';
+  }
+
+  // ========================================================================
+  // RENDER MAIN TABS
+  // ========================================================================
+
+  function renderAllTabs() {
+    renderHomeTab();
+    renderMoneyTab();
+    renderYouTab();
+  }
+
+  function renderHomeTab() {
+    // Hero setup state
+    const heroBtn = document.getElementById('btn-hero-add-bank');
+    const balSub = document.getElementById('home-balance-subtext');
+    const unreadDot = document.getElementById('alerts-unread-dot');
+
+    if (unreadDot) {
+      const hasUnread = (state.alerts || []).some((a) => !a.read);
+      unreadDot.classList.toggle('hidden', !hasUnread);
+    }
+
+    if (state.banks.length === 0) {
+      heroBtn.textContent = 'Add bank account';
+      balSub.textContent = 'Check';
+    } else {
+      const primary = state.banks[0];
+      heroBtn.textContent = `Check balance • ${primary.short}`;
+      balSub.textContent = primary.short;
+    }
+
+    document.getElementById('home-rewards-subtext').textContent = formatINR(state.rewardsTotal);
+
+    // People grid (7 contacts + More button)
+    const grid = document.getElementById('home-people-grid');
+    const visibleContacts = peopleExpanded
+      ? state.contacts
+      : state.contacts.filter((c) => !c.extra).slice(0, 7);
+
+    let html = visibleContacts
+      .map(
+        (c) => `
+        <button type="button" class="person-tile" data-open-contact="${c.id}">
+          ${avatarMarkup(c, 'avatar-lg')}
+          <span class="person-tile-name">${c.shortName}</span>
+        </button>`
+      )
+      .join('');
+
+    html += `
+      <button type="button" class="person-tile" id="btn-toggle-more-people">
+        <span class="avatar-lg more-circle">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="${peopleExpanded ? 'm18 15-6-6-6 6' : 'm6 9 6 6 6-6'}"/>
+          </svg>
+        </span>
+        <span class="person-tile-name">${peopleExpanded ? 'Less' : 'More'}</span>
+      </button>`;
+
+    grid.innerHTML = html;
+  }
+
+  function renderMoneyTab() {
+    const sub = document.getElementById('money-balance-subtext');
+    const cta = document.getElementById('money-balance-cta');
+    if (state.banks.length === 0) {
+      sub.textContent = 'Just add bank account';
+      cta.textContent = 'Add';
+    } else {
+      sub.textContent = `${state.banks.length} bank account${state.banks.length > 1 ? 's' : ''} linked`;
+      cta.textContent = 'Check';
+    }
+
+    const preview = document.getElementById('money-txn-preview');
+    const recent = state.transactions.slice(0, 5);
+    preview.innerHTML = recent
+      .map((tx) => {
+        const contact = getContactById(tx.contactId);
+        return `
+          <button type="button" class="txn-row-item" data-open-txn="${tx.id}">
+            ${avatarMarkup(contact || { initial: tx.name[0], color: '#5E35B1' }, 'avatar-circle')}
+            <span class="txn-copy">
+              <strong>${tx.name}</strong>
+              <small>${tx.dateText} • ${tx.method}</small>
+            </span>
+            <span class="txn-amount">${formatINR(tx.amount)}</span>
+          </button>`;
+      })
+      .join('');
+  }
+
+  function renderYouTab() {
+    document.getElementById('you-user-name').textContent = state.user.name;
+    document.getElementById('you-user-phone').textContent = state.user.phone;
+    document.getElementById('you-rewards-amt').textContent = formatINR(state.rewardsTotal);
+    document.getElementById('you-pocket-balance').textContent = `Balance: ${formatINR(state.pocketMoney.balance)}`;
+    document.getElementById('you-current-lang').textContent = state.user.language;
+
+    const count = 1 + (state.banks.length > 0 ? 1 : 0) + (state.cards.length > 0 ? 1 : 0);
+    document.getElementById('you-methods-count').textContent = `Set up payment methods ${count}/3`;
+    document.getElementById('you-bank-status').textContent =
+      state.banks.length > 0 ? `${state.banks[0].short} ••${state.banks[0].last4}` : 'Bank account';
+    const badge = document.getElementById('bank-method-badge');
+    if (state.banks.length > 0) {
+      badge.textContent = '✓';
+      badge.style.background = '#e6f4ea';
+      badge.style.color = '#146c2e';
+    } else {
+      badge.textContent = '+';
+      badge.style.background = '#d3e3fd';
+      badge.style.color = '#0b57d0';
+    }
+  }
+
+  // ========================================================================
+  // FEATURE FLOWS
+  // ========================================================================
+
+  function openAction(action) {
+    switch (action) {
+      case 'scan-qr':
+        openSubscreen('sub-scan-qr');
+        break;
+      case 'pay-anyone':
+        renderPayAnyone('');
+        openSubscreen('sub-pay-anyone');
+        setTimeout(() => document.getElementById('input-pay-anyone').focus(), 220);
+        break;
+      case 'bank-transfer':
+        renderRecentBankTransfers();
+        openSubscreen('sub-bank-transfer');
+        break;
+      case 'mobile-recharge':
+        openMobileRecharge();
+        break;
+      case 'check-balance':
+        renderCheckBalance();
+        openSubscreen('sub-check-balance');
+        break;
+      case 'add-bank-or-balance':
+        if (state.banks.length === 0) openAddBankSheet();
+        else {
+          renderCheckBalance();
+          openSubscreen('sub-check-balance');
+        }
+        break;
+      case 'transactions':
+        renderTransactionsList();
+        openSubscreen('sub-transactions');
+        break;
+      case 'manage-bills':
+        renderSavedBillers();
+        openSubscreen('sub-manage-bills');
+        break;
+      case 'google-play':
+        document.getElementById('gplay-email-display').textContent = state.user.email;
+        document.getElementById('gplay-email-sub').textContent = state.user.email;
+        openSubscreen('sub-google-play');
+        break;
+      case 'cibil':
+        renderCibilView();
+        openSubscreen('sub-cibil');
+        break;
+      case 'personal-loan':
+        openSubscreen('sub-personal-loan');
+        break;
+      case 'flex-card':
+        updateFlexWaitlistBtn();
+        openSubscreen('sub-flex-card');
+        break;
+      case 'rewards':
+        document.getElementById('rewards-total-amount').textContent = formatINR(state.rewardsTotal);
+        openSubscreen('sub-rewards');
+        break;
+      case 'offers':
+        openSubscreen('sub-offers');
+        break;
+      case 'referrals':
+        openSubscreen('sub-referrals');
+        break;
+      case 'pocket-offer':
+        openSubscreen('sub-pocket-offer');
+        break;
+      case 'pocket-money':
+        renderPocketMoneyTab();
+        openSubscreen('sub-pocket-money');
+        break;
+      case 'your-qr':
+        openSubscreen('sub-your-qr');
+        break;
+      case 'settings':
+        openSubscreen('sub-settings');
+        break;
+      case 'google-account':
+        openGoogleAccountSheet();
+        break;
+      case 'get-help':
+        openHelpSheet();
+        break;
+      case 'language':
+        openLanguageSheet();
+        break;
+      case 'rupay-upi':
+      case 'add-card':
+        openAddCardSheet();
+        break;
+      default:
+        break;
+    }
+  }
+
+  // 1. Add Bank Account Sheet
+  function openAddBankSheet() {
+    const bankRows = BANK_OPTIONS.map(
+      (b) => `
+      <button type="button" class="sheet-option-btn" data-pick-bank="${b.name}">
+        <span style="display:flex;align-items:center;gap:12px;">
+          <span class="avatar-circle" style="background:${b.color};font-size:12px;">${b.code}</span>
+          <span>
+            <strong style="display:block;font-size:15px;">${b.name}</strong>
+            <small style="color:#5f6368;">UPI &amp; Instant Balance Check</small>
+          </span>
+        </span>
+        <span style="color:#0b57d0;font-weight:500;">Link</span>
+      </button>`
+    ).join('');
+
+    openSheet(`
+      <h3 class="sheet-title">Select your bank</h3>
+      <p class="sheet-sub">Bank linked to mobile number ${state.user.phone}</p>
+      <div>${bankRows}</div>
+    `);
+  }
+
+  function linkBankAccount(bankName) {
+    const found = BANK_OPTIONS.find((b) => b.name === bankName);
+    if (!found) return;
+    if (state.banks.some((b) => b.name === found.name)) {
+      closeSheet();
+      showToast(`${found.short} is already linked`);
+      return;
+    }
+    state.banks.push({
+      ...found,
+      last4: String(Math.floor(1000 + Math.random() * 9000)),
+      pin: '1234'
+    });
+    saveState();
+    closeSheet();
+    renderAllTabs();
+    renderCheckBalance();
+    showToast(`${found.name} account added`);
+  }
+
+  // 2. Check Bank Balance
+  function renderCheckBalance() {
+    const body = document.getElementById('check-balance-body');
+    if (state.banks.length === 0) {
+      body.innerHTML = `
+        <div class="empty-balance-wrap">
+          <div class="empty-balance-art">
+            <svg viewBox="0 0 120 110" fill="none">
+              <text x="58" y="18" font-size="14" font-weight="700" fill="#5F6368">?</text>
+              <rect x="44" y="26" width="38" height="62" rx="7" fill="#D2E3FC" stroke="#5F6368" stroke-width="2"/>
+              <rect x="50" y="34" width="26" height="40" rx="3" fill="#FFFFFF"/>
+              <circle cx="57" cy="48" r="2.2" fill="#1F1F1F"/>
+              <circle cx="69" cy="48" r="2.2" fill="#1F1F1F"/>
+              <path d="M58 58c2-2 8-2 10 0" stroke="#1F1F1F" stroke-width="2" stroke-linecap="round"/>
+              <rect x="24" y="48" width="26" height="18" rx="3" fill="#FFFFFF" stroke="#5F6368" stroke-width="1.8"/>
+              <line x1="27" y1="54" x2="46" y2="54" stroke="#9AA0A6" stroke-width="2"/>
+            </svg>
+          </div>
+          <h3>No accounts on Google Pay</h3>
+          <p>You do not have any active bank accounts on Google Pay. To check balance, add an account.</p>
+          <button type="button" class="btn-gpay-primary" id="btn-empty-add-bank">Add bank account</button>
+        </div>`;
+      return;
+    }
+
+    body.innerHTML =
+      state.banks
+        .map(
+          (b, idx) => `
+        <div class="linked-bank-card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="avatar-circle" style="background:${b.color};font-size:12px;">${b.code}</span>
+            <div>
+              <strong style="display:block;font-size:15px;">${b.name} •••• ${b.last4}</strong>
+              <small style="color:#5f6368;">Savings Account${b._revealed ? ` • Balance: ${formatINR(b.balance)}` : ''}</small>
+            </div>
+          </div>
+          <button type="button" class="text-btn-blue" data-reveal-bank="${idx}">
+            ${b._revealed ? formatINR(b.balance) : 'Check balance'}
+          </button>
+        </div>`
+        )
+        .join('') +
+      `<div style="padding:12px 16px;">
+        <button type="button" class="btn-gpay-outline full-width" id="btn-empty-add-bank">+ Add another bank account</button>
+      </div>`;
+  }
+
+  // 3. Coachmark Spotlight ("Manage your money" -> scroll top + highlight pill)
+  function showCoachmarkFor(pillId, message, targetAction) {
+    const homeScroll = document.getElementById('home-scroll');
+    homeScroll.scrollTo({ top: 0, behavior: 'smooth' });
+
+    setTimeout(() => {
+      const overlay = document.getElementById('coachmark-overlay');
+      const cloneBtn = document.getElementById('coachmark-target-clone');
+      const bubble = document.getElementById('coachmark-bubble');
+      const bubbleText = document.getElementById('coachmark-text');
+      const target = document.getElementById(pillId);
+      const frame = document.getElementById('app-frame');
+      if (!target || !frame) return;
+
+      const tRect = target.getBoundingClientRect();
+      const fRect = frame.getBoundingClientRect();
+
+      cloneBtn.innerHTML = target.innerHTML;
+      cloneBtn.style.top = `${tRect.top - fRect.top}px`;
+      cloneBtn.style.left = `${tRect.left - fRect.left}px`;
+      cloneBtn.style.width = `${tRect.width}px`;
+      cloneBtn.style.height = `${tRect.height}px`;
+      cloneBtn.onclick = () => {
+        overlay.classList.add('hidden');
+        openAction(targetAction);
+      };
+
+      bubbleText.textContent = message;
+      bubble.style.top = `${tRect.top - fRect.top - 102}px`;
+      overlay.classList.remove('hidden');
+    }, 340);
+  }
+
+  // 4. Mobile Recharge with brief Shimmer like in video
+  function openMobileRecharge() {
+    openSubscreen('sub-mobile-recharge');
+    const list = document.getElementById('mobile-operators-list');
+    list.innerHTML = Array(5)
+      .fill(
+        `<div class="shimmer-row"><div class="shimmer-circle"></div><div class="shimmer-line"></div></div>`
+      )
+      .join('');
+
+    setTimeout(() => {
+      list.innerHTML = MOBILE_OPERATORS.map(
+        (op) => `
+        <button type="button" class="operator-row" data-pick-operator="${op.name}">
+          <span class="operator-badge" style="color:${op.color}">${op.code}</span>
+          <span class="operator-name">${op.name}</span>
+        </button>`
+      ).join('');
+    }, 380);
+  }
+
+  function openRechargePlansSheet(operatorName) {
+    const phoneInput = document.getElementById('recharge-phone-input').value.trim();
+    const number = phoneInput.replace(/\D/g, '') || state.user.phone;
+    const plans = [
+      { amt: 299, desc: '28 days • 1.5 GB/day • Unlimited Calls' },
+      { amt: 349, desc: '28 days • 2 GB/day • 5G Unlimited' },
+      { amt: 666, desc: '84 days • 1.5 GB/day • Unlimited Calls' },
+      { amt: 19, desc: '1 day • 1 GB Data Pack' }
+    ];
+
+    openSheet(`
+      <h3 class="sheet-title">${operatorName}</h3>
+      <p class="sheet-sub">For +91 ${number}</p>
+      <div>
+        ${plans
+          .map(
+            (p) => `
+          <button type="button" class="sheet-option-btn" data-pay-bill="${operatorName} (${number})" data-bill-amt="${p.amt}">
+            <span>
+              <strong style="display:block;font-size:16px;">${formatINR(p.amt)}</strong>
+              <small style="color:#5f6368;">${p.desc}</small>
+            </span>
+            <span class="btn-gpay-primary" style="padding:7px 14px;font-size:13px;">Select</span>
+          </button>`
+          )
+          .join('')}
       </div>
-      <span class="contact-chevron" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-      </span>
-    </button>
-  `).join('');
+    `);
+  }
 
-  list.querySelectorAll('[data-select-contact]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const contact = MOCK_CONTACTS.find((c) => c.id === btn.dataset.selectContact);
-      if (contact) {
-        ui.draftPayment.recipient = contact;
-        ui.draftPayment.isCollectRequest = false;
-        setSendStep(2);
+  // 5. Generic Biller Supplier List (Electricity, DTH, FASTag, Postpaid, Broadband, Credit Cards, Gas)
+  function openBillerCategory(catKey) {
+    activeBillerCategory = catKey;
+    const cfg = BILLER_CATALOG[catKey];
+    if (!cfg) return;
+    const searchInput = document.getElementById('input-search-supplier');
+    searchInput.value = '';
+    searchInput.placeholder = cfg.placeholder;
+    openSubscreen('sub-biller-list');
+
+    const body = document.getElementById('biller-list-body');
+    body.innerHTML = Array(7)
+      .fill(
+        `<div class="shimmer-row"><div class="shimmer-circle"></div><div class="shimmer-line"></div></div>`
+      )
+      .join('');
+
+    setTimeout(() => {
+      renderBillerList(catKey, '');
+    }, 320);
+  }
+
+  function renderBillerList(catKey, query) {
+    const cfg = BILLER_CATALOG[catKey];
+    if (!cfg) return;
+    const q = query.trim().toLowerCase();
+    const body = document.getElementById('biller-list-body');
+
+    const filterFn = (item) => !q || item.name.toLowerCase().includes(q);
+    const sug = cfg.suggested.filter(filterFn);
+    const all = cfg.all.filter(filterFn);
+
+    let html = '';
+    if (sug.length > 0) {
+      html += `<div class="list-section-label">${cfg.suggestedTitle}</div>`;
+      html += sug
+        .map(
+          (item) => `
+        <button type="button" class="operator-row" data-open-biller-pay="${item.name}">
+          <span class="operator-badge" style="color:${item.color};font-size:10px;">${item.badge}</span>
+          <span class="operator-name">${item.name}</span>
+        </button>`
+        )
+        .join('');
+    }
+    if (all.length > 0) {
+      html += `<div class="list-section-label mt-16">${cfg.allTitle}</div>`;
+      html += all
+        .map(
+          (item) => `
+        <button type="button" class="operator-row" data-open-biller-pay="${item.name}">
+          <span class="avatar-circle" style="background:${item.color};font-size:11px;">${item.badge.slice(0, 4)}</span>
+          <span class="operator-name">${item.name}</span>
+        </button>`
+        )
+        .join('');
+    }
+    if (!sug.length && !all.length) {
+      html = `<p style="padding:24px 0;text-align:center;color:#5f6368;">No matching providers found</p>`;
+    }
+
+    html += `<div class="bharat-connect-footer"><span class="bc-mark">B</span> Bharat Connect</div>`;
+    body.innerHTML = html;
+  }
+
+  function openBillerPaySheet(billerName) {
+    const cfg = BILLER_CATALOG[activeBillerCategory] || { fieldLabel: 'Account / Consumer ID' };
+    openSheet(`
+      <h3 class="sheet-title">${billerName}</h3>
+      <p class="sheet-sub">Link account to fetch &amp; pay your bill</p>
+      <div class="gpay-form">
+        <div class="gpay-field">
+          <label>${cfg.fieldLabel}</label>
+          <input type="text" id="biller-consumer-input" placeholder="Enter ${cfg.fieldLabel.toLowerCase()}" />
+        </div>
+        <div class="gpay-field">
+          <label>Bill amount (₹)</label>
+          <input type="number" id="biller-amount-input" value="499" min="1" />
+        </div>
+        <button type="button" class="btn-gpay-primary full-width" id="btn-confirm-biller-pay">Proceed to pay</button>
+      </div>
+    `);
+
+    document.getElementById('btn-confirm-biller-pay').onclick = () => {
+      const cid = document.getElementById('biller-consumer-input').value.trim() || 'Demo Account';
+      const amt = Number(document.getElementById('biller-amount-input').value) || 499;
+      if (!state.savedBillers.some((b) => b.name === billerName)) {
+        state.savedBillers.push({ name: billerName, account: cid });
+        saveState();
+      }
+      closeSheet();
+      openPaymentConfirmSheet({
+        recipientName: billerName,
+        recipientUpi: `${billerName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12)}@bharatbill`,
+        presetAmount: amt
+      });
+    };
+  }
+
+  function renderSavedBillers() {
+    const emptyBox = document.getElementById('checklist-empty-box');
+    const savedBox = document.getElementById('saved-billers-list');
+    if (state.savedBillers.length === 0) {
+      emptyBox.classList.remove('hidden');
+      savedBox.classList.add('hidden');
+      return;
+    }
+    emptyBox.classList.add('hidden');
+    savedBox.classList.remove('hidden');
+    savedBox.innerHTML =
+      `<h3 class="sub-section-title" style="margin-bottom:8px;">Your bill checklist (${state.savedBillers.length})</h3>` +
+      state.savedBillers
+        .map(
+          (b) => `
+        <button type="button" class="operator-row" data-open-biller-pay="${b.name}">
+          <span class="avatar-circle" style="background:#0B57D0;">${b.name[0]}</span>
+          <span style="flex:1;">
+            <strong style="display:block;font-size:14.5px;">${b.name}</strong>
+            <small style="color:#5f6368;">ID: ${b.account}</small>
+          </span>
+          <span class="text-btn-blue">Pay</span>
+        </button>`
+        )
+        .join('');
+  }
+
+  // 6. Pay Anyone
+  function renderPayAnyone(query) {
+    const q = query.trim();
+    const ql = q.toLowerCase();
+    const banner = document.getElementById('pay-anyone-upi-banner');
+
+    if (q && (q.includes('@') || /^\d{10}$/.test(q))) {
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div style="padding:10px 16px;">
+          <button type="button" class="operator-row" id="btn-pay-custom-target" style="background:#edf4ff;padding:12px;border-radius:14px;">
+            <span class="avatar-circle" style="background:#0B57D0;">₹</span>
+            <span style="flex:1;">
+              <strong style="display:block;font-size:15px;">Pay ${q}</strong>
+              <small style="color:#0b57d0;">Tap to verify &amp; send money</small>
+            </span>
+          </button>
+        </div>`;
+      document.getElementById('btn-pay-custom-target').onclick = () => {
+        const contact = getContactByNameOrCreate(q.includes('@') ? q.split('@')[0] : `+91 ${q}`, q.includes('@') ? q : `${q}@okaxis`);
+        openContactChat(contact.id);
+      };
+    } else {
+      banner.classList.add('hidden');
+      banner.innerHTML = '';
+    }
+
+    const filtered = state.contacts.filter(
+      (c) =>
+        !ql ||
+        c.fullName.toLowerCase().includes(ql) ||
+        c.shortName.toLowerCase().includes(ql) ||
+        c.upi.toLowerCase().includes(ql)
+    );
+
+    document.getElementById('pay-anyone-list').innerHTML = filtered
+      .map(
+        (c) => `
+      <button type="button" class="operator-row" data-open-contact="${c.id}">
+        ${avatarMarkup(c, 'avatar-circle')}
+        <span style="flex:1;min-width:0;">
+          <strong style="display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.fullName}</strong>
+          <small style="color:#5f6368;">${c.phone || c.upi}</small>
+        </span>
+      </button>`
+      )
+      .join('');
+  }
+
+  // 7. Bank Transfer
+  function renderRecentBankTransfers() {
+    const box = document.getElementById('recent-bank-transfers');
+    if (state.bankTransfers.length === 0) {
+      box.innerHTML = `<p style="color:#5f6368;font-size:13.5px;padding:8px 0;">No recent bank transfers yet.</p>`;
+      return;
+    }
+    box.innerHTML = state.bankTransfers
+      .map(
+        (bt) => `
+      <button type="button" class="operator-row" data-bt-repeat="${bt.name}">
+        <span class="avatar-circle" style="background:#0B57D0;">${bt.name[0].toUpperCase()}</span>
+        <span>
+          <strong style="display:block;font-size:14.5px;">${bt.name}</strong>
+          <small style="color:#5f6368;">A/C •••• ${bt.last4} • ${bt.ifsc}</small>
+        </span>
+      </button>`
+      )
+      .join('');
+  }
+
+  // 8. Transactions History
+  function renderTransactionsList() {
+    const container = document.getElementById('transactions-grouped-list');
+    const q = txnFilter.query.trim().toLowerCase();
+
+    const filtered = state.transactions.filter((tx) => {
+      if (q && !tx.name.toLowerCase().includes(q) && !String(tx.amount).includes(q)) return false;
+      if (txnFilter.status !== 'All' && tx.status !== txnFilter.status) return false;
+      if (txnFilter.method !== 'All' && tx.method !== txnFilter.method) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<p style="text-align:center;padding:36px 16px;color:#5f6368;">No matching transactions found</p>`;
+      return;
+    }
+
+    // Group by monthKey preserving order
+    const groups = [];
+    const map = {};
+    filtered.forEach((tx) => {
+      if (!map[tx.monthKey]) {
+        map[tx.monthKey] = {
+          monthKey: tx.monthKey,
+          year: tx.monthYear,
+          label: tx.monthLabel,
+          total: 0,
+          items: []
+        };
+        groups.push(map[tx.monthKey]);
+      }
+      map[tx.monthKey].items.push(tx);
+      map[tx.monthKey].total += Number(tx.amount);
+    });
+
+    container.innerHTML = groups
+      .map(
+        (g, idx) => `
+      <div class="txn-month-group">
+        <div class="txn-month-header">
+          <div>
+            ${idx === 0 || groups[idx - 1].year !== g.year ? `<small>${g.year}</small>` : ''}
+            <strong>${g.label}</strong>
+          </div>
+          <span class="txn-month-total">${formatINR(g.total)}</span>
+        </div>
+        ${g.items
+          .map((tx) => {
+            const contact = getContactById(tx.contactId);
+            return `
+            <button type="button" class="txn-row-item" data-open-txn="${tx.id}">
+              ${avatarMarkup(contact || { initial: tx.name[0], color: '#5E35B1' }, 'avatar-circle')}
+              <span class="txn-copy">
+                <strong>${tx.name}</strong>
+                <small>${tx.dateText} • ${tx.method}</small>
+              </span>
+              <span class="txn-amount">${formatINR(tx.amount)}</span>
+            </button>`;
+          })
+          .join('')}
+      </div>`
+      )
+      .join('');
+  }
+
+  function openTransactionReceiptSheet(txId) {
+    const tx = state.transactions.find((t) => t.id === txId);
+    if (!tx) return;
+    openSheet(`
+      <div style="text-align:center;padding:8px 0 14px;">
+        <div style="width:48px;height:48px;border-radius:50%;background:#e6f4ea;color:#146c2e;font-size:24px;display:inline-flex;align-items:center;justify-content:center;">✓</div>
+        <h2 style="font-family:var(--font-sans);font-size:32px;font-weight:500;margin-top:8px;">${formatINR(tx.amount)}</h2>
+        <p style="font-size:14px;color:#1f1f1f;margin-top:4px;">Paid to <strong>${tx.name}</strong></p>
+        <p style="font-size:12.5px;color:#5f6368;margin-top:4px;">${tx.timeLabel || tx.dateText} • ${tx.status}</p>
+      </div>
+      <div style="background:#f0f4f9;border-radius:16px;padding:14px;font-size:13px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;"><span style="color:#5f6368;">Payment method</span><strong>${tx.method}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:#5f6368;">UPI Transaction ID</span><strong>${tx.upiRef}</strong></div>
+        ${tx.paidByLabel ? `<div style="display:flex;justify-content:space-between;"><span style="color:#5f6368;">Sponsor</span><strong>${tx.paidByLabel}</strong></div>` : ''}
+      </div>
+      <button type="button" class="btn-gpay-primary full-width mt-16" id="btn-close-receipt">Done</button>
+    `);
+    document.getElementById('btn-close-receipt').onclick = closeSheet;
+  }
+
+  // 9. Contact Chat & Payment Thread
+  function openContactChat(contactId) {
+    const contact = getContactById(contactId);
+    if (!contact) return;
+    activeChatContactId = contactId;
+
+    document.getElementById('chat-header-avatar').innerHTML = avatarMarkup(contact, 'avatar-circle');
+    document.getElementById('chat-header-name').textContent =
+      contact.fullName.length > 24 ? contact.fullName.slice(0, 24) + '...' : contact.fullName;
+
+    const phoneEl = document.getElementById('chat-header-phone');
+    if (contact.phone) {
+      phoneEl.textContent = contact.phone;
+      phoneEl.classList.remove('hidden');
+    } else {
+      phoneEl.classList.add('hidden');
+    }
+
+    // Hide text message box for merchant GSRTC like in video 00:34, show for personal contacts like Chitt 00:36
+    const msgBox = document.getElementById('chat-msg-box');
+    if (contact.isMerchant) msgBox.classList.add('hidden');
+    else msgBox.classList.remove('hidden');
+
+    renderChatThread();
+    openSubscreen('sub-contact-chat');
+  }
+
+  function renderChatThread() {
+    const contact = getContactById(activeChatContactId);
+    if (!contact) return;
+    const body = document.getElementById('chat-thread-body');
+
+    const txns = state.transactions
+      .filter((t) => t.contactId === contact.id)
+      .slice()
+      .reverse();
+    const msgs = state.chatMessages[contact.id] || [];
+
+    const items = [];
+    txns.forEach((tx, i) => items.push({ kind: 'txn', order: i, data: tx }));
+    msgs.forEach((m, i) => items.push({ kind: 'msg', order: 100 + i, data: m }));
+
+    if (items.length === 0) {
+      body.innerHTML = `
+        <div style="text-align:center;margin:auto;padding:36px 20px;color:#5f6368;">
+          ${avatarMarkup(contact, 'avatar-lg')}
+          <h3 style="margin-top:12px;color:#1f1f1f;font-size:17px;">${contact.fullName}</h3>
+          <p style="font-size:13px;margin-top:4px;">${contact.phone || contact.upi}</p>
+          <p style="font-size:13px;margin-top:14px;">Say hello or tap Pay to start a transaction</p>
+        </div>`;
+      return;
+    }
+
+    let lastDivider = '';
+    body.innerHTML = items
+      .map((entry) => {
+        if (entry.kind === 'msg') {
+          return `
+            <div class="chat-bubble-wrap">
+              <div class="chat-text-bubble">${escapeHtml(entry.data.text)}</div>
+            </div>`;
+        }
+        const tx = entry.data;
+        let dividerHtml = '';
+        if (tx.timeLabel && tx.timeLabel !== lastDivider) {
+          dividerHtml = `<div class="chat-date-divider">${tx.timeLabel}</div>`;
+          lastDivider = tx.timeLabel;
+        }
+        return `
+          ${dividerHtml}
+          <div class="chat-bubble-wrap">
+            ${tx.paidByLabel ? `<span class="upi-circle-tag">${tx.paidByLabel}</span>` : ''}
+            <button type="button" class="chat-pay-card" data-open-txn="${tx.id}">
+              <div class="chat-pay-card-title">Payment to ${contact.isMerchant ? contact.fullName : contact.shortName}</div>
+              <div class="chat-pay-card-amt">${formatINR(tx.amount)}</div>
+              <div class="chat-pay-card-status">
+                <span class="status-dot-check"><span class="green-dot-tick">✓</span> ${tx.status} • ${tx.shortDate}</span>
+                <span>›</span>
+              </div>
+            </button>
+          </div>`;
+      })
+      .join('');
+
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  // 10. Unified Payment Flow (works with Pocket Money UPI Circle OR Linked Bank!)
+  function openPaymentConfirmSheet({ recipientName, recipientUpi, contactId, presetAmount }) {
+    const hasBank = state.banks.length > 0;
+    const pmBal = state.pocketMoney.balance;
+
+    openSheet(`
+      <h3 class="sheet-title">Paying ${recipientName}</h3>
+      <p class="sheet-sub">${recipientUpi || 'Verified UPI ID'}</p>
+      <input type="number" class="pay-sheet-amt-input" id="sheet-pay-amount" value="${presetAmount || ''}" placeholder="₹0" min="1" inputmode="numeric" />
+      <div style="background:#f0f4f9;border-radius:14px;padding:12px 14px;margin-bottom:14px;">
+        <label style="display:block;font-size:12px;color:#5f6368;margin-bottom:6px;">Payment method</label>
+        <select id="sheet-pay-method" style="width:100%;border:none;background:transparent;font-size:14.5px;font-weight:500;outline:none;">
+          ${hasBank ? state.banks.map((b, i) => `<option value="bank-${i}">${b.name} ••${b.last4} (Bal: ${formatINR(b.balance)})</option>`).join('') : ''}
+          <option value="upi-circle">Pocket money • UPI Circle (Avail: ${formatINR(pmBal)})</option>
+        </select>
+      </div>
+      <p class="form-error hidden" id="sheet-pay-error" style="margin-bottom:10px;text-align:center;"></p>
+      <button type="button" class="btn-gpay-primary full-width" id="btn-sheet-proceed-pay">Pay securely</button>
+    `);
+
+    setTimeout(() => {
+      const inp = document.getElementById('sheet-pay-amount');
+      if (inp && !presetAmount) inp.focus();
+    }, 150);
+
+    document.getElementById('btn-sheet-proceed-pay').onclick = () => {
+      const amt = Number(document.getElementById('sheet-pay-amount').value);
+      const methodVal = document.getElementById('sheet-pay-method').value;
+      const err = document.getElementById('sheet-pay-error');
+
+      if (!amt || amt <= 0) {
+        err.textContent = 'Enter a valid amount';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      if (methodVal === 'upi-circle') {
+        if (amt > state.pocketMoney.balance) {
+          err.textContent = `Exceeds available Pocket Money (${formatINR(state.pocketMoney.balance)})`;
+          err.classList.remove('hidden');
+          return;
+        }
+        executePayment({ recipientName, recipientUpi, contactId, amt, methodVal });
+      } else {
+        const bankIdx = Number(methodVal.split('-')[1]);
+        const bank = state.banks[bankIdx];
+        if (amt > bank.balance) {
+          err.textContent = 'Insufficient bank balance';
+          err.classList.remove('hidden');
+          return;
+        }
+        openUpiPinSheet(bank, () => executePayment({ recipientName, recipientUpi, contactId, amt, methodVal }));
+      }
+    };
+  }
+
+  function openUpiPinSheet(bank, onSuccess) {
+    openSheet(`
+      <div style="text-align:center;padding:8px 0;">
+        <small style="color:#5f6368;font-weight:600;">${bank.name} ••${bank.last4}</small>
+        <h3 class="sheet-title" style="margin-top:6px;">ENTER 4-DIGIT UPI PIN</h3>
+        <p class="sheet-sub">Demo PIN: 1234 (or any 4 digits)</p>
+        <input type="password" id="upi-pin-input" maxlength="4" inputmode="numeric" placeholder="••••"
+          style="width:160px;height:48px;text-align:center;font-size:26px;letter-spacing:8px;border:1.5px solid #0b57d0;border-radius:12px;margin:8px auto 16px;display:block;outline:none;" />
+        <button type="button" class="btn-gpay-primary full-width" id="btn-submit-upi-pin">Confirm</button>
+      </div>
+    `);
+    setTimeout(() => document.getElementById('upi-pin-input').focus(), 120);
+    document.getElementById('btn-submit-upi-pin').onclick = () => {
+      const pin = document.getElementById('upi-pin-input').value.trim();
+      if (pin.length < 4) {
+        showToast('Enter 4 digits');
+        return;
+      }
+      onSuccess();
+    };
+  }
+
+  function executePayment({ recipientName, recipientUpi, contactId, amt, methodVal }) {
+    const contact = contactId ? getContactById(contactId) : getContactByNameOrCreate(recipientName, recipientUpi);
+    let methodLabel = 'UPI';
+    let paidBy = '';
+
+    if (methodVal === 'upi-circle') {
+      state.pocketMoney.balance -= amt;
+      methodLabel = 'UPI Circle';
+      paidBy = 'alpesh paid for you';
+    } else {
+      const idx = Number(methodVal.split('-')[1]);
+      state.banks[idx].balance -= amt;
+      methodLabel = state.banks[idx].short;
+    }
+
+    const now = new Date();
+    const newTx = {
+      id: 'tx-' + Date.now(),
+      contactId: contact.id,
+      name: contact.fullName,
+      amount: amt,
+      monthKey: '2026-12',
+      monthYear: '2026',
+      monthLabel: 'December',
+      dateText: '3 December',
+      shortDate: '3 Dec',
+      timeLabel: `Today, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+      method: methodLabel,
+      paidByLabel: paidBy,
+      status: 'Paid',
+      upiRef: String(Math.floor(600000000000 + Math.random() * 99999999999))
+    };
+
+    state.transactions.unshift(newTx);
+    state.alerts.unshift({
+      id: 'al-' + Date.now(),
+      kind: 'payment',
+      title: `Payment of ${formatINR(amt)} successful`,
+      desc: `Paid to ${contact.fullName} via ${methodLabel}`,
+      time: 'Just now',
+      read: false
+    });
+    saveState();
+    renderAllTabs();
+
+    openSheet(`
+      <div style="text-align:center;padding:18px 8px;">
+        <div style="width:64px;height:64px;border-radius:50%;background:#146c2e;color:#ffffff;font-size:32px;display:inline-flex;align-items:center;justify-content:center;">✓</div>
+        <h2 style="font-family:var(--font-sans);font-size:28px;font-weight:500;margin-top:14px;">${formatINR(amt)}</h2>
+        <p style="font-size:15px;font-weight:500;margin-top:4px;">Paid to ${contact.fullName}</p>
+        <p style="font-size:12.5px;color:#5f6368;margin-top:4px;">UPI Ref: ${newTx.upiRef}</p>
+        <button type="button" class="btn-gpay-primary full-width mt-24" id="btn-pay-done-ok">Done</button>
+      </div>
+    `);
+
+    document.getElementById('btn-pay-done-ok').onclick = () => {
+      closeSheet();
+      if (activeChatContactId === contact.id) {
+        renderChatThread();
+      }
+      if (subscreenStack.includes('sub-transactions')) {
+        renderTransactionsList();
+      }
+    };
+  }
+
+  // 11. CIBIL, Flex, Pocket Money
+  function renderCibilView() {
+    const area = document.getElementById('cibil-content-area');
+    if (!state.cibilChecked) return;
+    area.innerHTML = `
+      <div style="text-align:center;background:#f0f4f9;border-radius:20px;padding:22px 16px;">
+        <small style="color:#5f6368;">DARSH VAISHNAV • CIBIL SCORE</small>
+        <div style="font-family:var(--font-sans);font-size:52px;font-weight:700;color:#146c2e;margin:6px 0;">${state.cibilScore}</div>
+        <span style="background:#e6f4ea;color:#146c2e;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;">Good • Low credit risk</span>
+        <p style="font-size:13px;color:#444746;margin-top:12px;">Flat ₹10 cashback reward unlocked in your Rewards!</p>
+      </div>
+      <div class="cibil-powered"><small>Powered by</small><strong>TRANSUNION CIBIL</strong></div>`;
+  }
+
+  function updateFlexWaitlistBtn() {
+    const btn = document.getElementById('btn-join-waitlist');
+    if (state.flexWaitlistJoined) {
+      btn.textContent = 'Joined waitlist ✓';
+      btn.style.background = '#146c2e';
+    } else {
+      btn.textContent = 'Join waitlist';
+      btn.style.background = '';
+    }
+  }
+
+  function renderPocketMoneyTab() {
+    document.querySelectorAll('.pocket-tab-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.pocketTab === activePocketTab);
+    });
+
+    const body = document.getElementById('pocket-tab-content');
+    if (activePocketTab === 'paying-you') {
+      body.innerHTML = `
+        <div class="pocket-member-row">
+          <span class="avatar-circle" style="background:#5E35B1;">A</span>
+          <div class="pocket-member-info">
+            <strong>${state.pocketMoney.payer}</strong>
+            <p>Available limit: ${formatINR(state.pocketMoney.balance)} / ${formatINR(state.pocketMoney.limit)}</p>
+            <small>Resets on ${state.pocketMoney.resetsOn}</small>
+          </div>
+          <button type="button" class="icon-btn-sm" id="btn-pocket-member-menu" aria-label="Options">⋮</button>
+        </div>`;
+      document.getElementById('btn-pocket-member-menu').onclick = () =>
+        showToast(`${state.pocketMoney.payer} • Monthly limit ${formatINR(state.pocketMoney.limit)}`);
+    } else {
+      if (state.pocketMoney.youPayFor.length === 0) {
+        body.innerHTML = `
+          <div style="text-align:center;padding:28px 12px;">
+            <p style="font-size:14.5px;color:#444746;margin-bottom:14px;">Set a monthly spending limit for family members without needing their own bank account.</p>
+            <button type="button" class="btn-gpay-outline" id="btn-add-pocket-family">+ Add family member</button>
+          </div>`;
+        document.getElementById('btn-add-pocket-family').onclick = () => {
+          openSheet(`
+            <h3 class="sheet-title">Add family member</h3>
+            <p class="sheet-sub">Delegate UPI Circle pocket money</p>
+            <div class="gpay-form">
+              <div class="gpay-field"><label>Name</label><input type="text" id="pm-new-name" placeholder="e.g. Chitt Hirpara" /></div>
+              <div class="gpay-field"><label>Monthly limit (₹)</label><input type="number" id="pm-new-limit" value="1000" /></div>
+              <button type="button" class="btn-gpay-primary full-width" id="btn-pm-save-member">Send invite</button>
+            </div>
+          `);
+          document.getElementById('btn-pm-save-member').onclick = () => {
+            const name = document.getElementById('pm-new-name').value.trim() || 'Family Member';
+            const limit = Number(document.getElementById('pm-new-limit').value) || 1000;
+            state.pocketMoney.youPayFor.push({ name, limit });
+            saveState();
+            closeSheet();
+            renderPocketMoneyTab();
+            showToast(`Pocket money invite sent to ${name}`);
+          };
+        };
+      } else {
+        body.innerHTML = state.pocketMoney.youPayFor
+          .map(
+            (m) => `
+          <div class="pocket-member-row">
+            <span class="avatar-circle" style="background:#0B57D0;">${m.name[0].toUpperCase()}</span>
+            <div class="pocket-member-info">
+              <strong>${m.name}</strong>
+              <p>Monthly limit: ${formatINR(m.limit)}</p>
+              <small>Active on UPI Circle</small>
+            </div>
+          </div>`
+          )
+          .join('');
+      }
+    }
+  }
+
+  // 12. Account, Help, Language, Settings Sheets
+  function openGoogleAccountSheet() {
+    openSheet(`
+      <div style="text-align:center;padding-bottom:12px;border-bottom:1px solid #e0e3e7;">
+        <div style="font-family:var(--font-sans);font-size:18px;font-weight:500;color:#444746;margin-bottom:12px;">Google Account</div>
+        <span class="avatar-circle purple" style="width:56px;height:56px;font-size:24px;margin:0 auto;">D</span>
+        <h3 style="margin-top:10px;font-size:17px;">${state.user.name}</h3>
+        <p style="font-size:13px;color:#5f6368;">${state.user.email}</p>
+      </div>
+      <div style="margin-top:10px;">
+        <button type="button" class="sheet-option-btn" onclick="document.getElementById('sheet-backdrop').click()"><span>Personal info &amp; phone (${state.user.phone})</span><span>›</span></button>
+        <button type="button" class="sheet-option-btn" onclick="document.getElementById('sheet-backdrop').click()"><span>Data &amp; privacy</span><span>›</span></button>
+        <button type="button" class="sheet-option-btn" onclick="document.getElementById('sheet-backdrop').click()"><span>Security &amp; 2-Step Verification</span><span>›</span></button>
+      </div>
+    `);
+  }
+
+  function openAlertsSheet() {
+    const alerts = state.alerts || [];
+    const shieldIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const bellIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`;
+
+    const itemsHtml = alerts.length
+      ? alerts
+          .map(
+            (a) => `
+          <button type="button" class="alert-sheet-item" data-alert-action="${a.kind}">
+            <span class="alert-sheet-icon ${a.kind === 'shield' ? 'green' : ''}">
+              ${a.kind === 'shield' ? shieldIcon : bellIcon}
+            </span>
+            <span style="flex:1;">
+              <strong style="display:block;font-size:14.5px;color:#1f1f1f;">${a.title}</strong>
+              <small style="display:block;font-size:12.5px;color:#5f6368;margin-top:2px;line-height:1.35;">${a.desc}</small>
+              <small style="display:block;font-size:11.5px;color:#0b57d0;margin-top:4px;">${a.time}</small>
+            </span>
+          </button>`
+          )
+          .join('')
+      : `<p style="padding:20px 0;text-align:center;color:#5f6368;">No alerts right now</p>`;
+
+    openSheet(`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <h3 class="sheet-title" style="margin:0;">Alerts &amp; notifications</h3>
+        <button type="button" class="text-btn-blue" id="btn-clear-alerts">Mark all read</button>
+      </div>
+      <p class="sheet-sub">Kawach security &amp; UPI payment updates</p>
+      <div>${itemsHtml}</div>
+    `);
+
+    state.alerts.forEach((a) => {
+      a.read = true;
+    });
+    saveState();
+    renderHomeTab();
+
+    document.getElementById('btn-clear-alerts').onclick = () => {
+      closeSheet();
+      showToast('All alerts marked as read');
+    };
+    document.querySelectorAll('[data-alert-action]').forEach((btn) => {
+      btn.onclick = () => {
+        closeSheet();
+        if (btn.dataset.alertAction === 'payment') {
+          openAction('transactions');
+        } else {
+          showToast('Kawach protection is active on all transactions');
+        }
+      };
+    });
+  }
+
+  function openHelpSheet() {
+    openSheet(`
+      <h3 class="sheet-title">Get help</h3>
+      <p class="sheet-sub">24/7 Google Pay India support</p>
+      <button type="button" class="sheet-option-btn" data-toast-msg="Payment issue report center opened"><span>Report a payment issue</span><span>›</span></button>
+      <button type="button" class="sheet-option-btn" data-toast-msg="UPI Circle guide: Pay up to ₹5,000/month"><span>UPI Circle &amp; Pocket money FAQ</span><span>›</span></button>
+      <button type="button" class="sheet-option-btn" data-toast-msg="Call support: 1800-419-0157"><span>Contact Google Pay support</span><span>›</span></button>
+    `);
+  }
+
+  function openLanguageSheet() {
+    const langs = ['English', 'हिन्दी (Hindi)', 'ગુજરાતી (Gujarati)', 'मराठी (Marathi)', 'தமிழ் (Tamil)'];
+    openSheet(`
+      <h3 class="sheet-title">Choose language</h3>
+      <p class="sheet-sub">Select your preferred app language</p>
+      ${langs
+        .map(
+          (l) => `
+        <button type="button" class="sheet-option-btn" data-pick-lang="${l}">
+          <span>${l}</span>
+          <span>${state.user.language === l.split(' ')[0] ? '✓' : ''}</span>
+        </button>`
+        )
+        .join('')}
+    `);
+  }
+
+  function openAddCardSheet() {
+    openSheet(`
+      <h3 class="sheet-title">Add credit or debit card</h3>
+      <p class="sheet-sub">RuPay, Visa, and Mastercard supported</p>
+      <div class="gpay-form">
+        <div class="gpay-field"><label>Card number</label><input type="text" id="card-num-inp" maxlength="19" placeholder="XXXX XXXX XXXX XXXX" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="gpay-field"><label>Expiry</label><input type="text" placeholder="MM/YY" maxlength="5" /></div>
+          <div class="gpay-field"><label>CVV</label><input type="password" placeholder="•••" maxlength="3" /></div>
+        </div>
+        <button type="button" class="btn-gpay-primary full-width" id="btn-save-card">Save card</button>
+      </div>
+    `);
+    document.getElementById('btn-save-card').onclick = () => {
+      const val = document.getElementById('card-num-inp').value.replace(/\D/g, '') || '4242';
+      state.cards.push({ last4: val.slice(-4) });
+      saveState();
+      closeSheet();
+      renderAllTabs();
+      showToast(`Card •••• ${val.slice(-4)} added`);
+    };
+  }
+
+  // ========================================================================
+  // EVENT BINDINGS
+  // ========================================================================
+
+  function initEvents() {
+    // Sticky search bar & cycling placeholder
+    const homeScroll = document.getElementById('home-scroll');
+    const topbar = document.getElementById('home-topbar');
+    homeScroll.addEventListener('scroll', () => {
+      topbar.classList.toggle('scrolled', homeScroll.scrollTop > 12);
+    });
+
+    const placeholders = ['Pay friends and merchants', 'Pay anyone on UPI'];
+    setInterval(() => {
+      searchPlaceholderIdx = (searchPlaceholderIdx + 1) % placeholders.length;
+      const el = document.getElementById('home-search-placeholder');
+      el.style.opacity = '0';
+      setTimeout(() => {
+        el.textContent = placeholders[searchPlaceholderIdx];
+        el.style.opacity = '1';
+      }, 180);
+    }, 3200);
+
+    // Bottom Navigation
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Home top buttons
+    document.getElementById('btn-open-global-search').addEventListener('click', () => openAction('pay-anyone'));
+    document.getElementById('btn-home-avatar').addEventListener('click', () => switchTab('you'));
+    document.getElementById('btn-home-alerts').addEventListener('click', openAlertsSheet);
+    document.getElementById('btn-hero-add-bank').addEventListener('click', () => openAction('add-bank-or-balance'));
+
+    // Manage your money coachmarks (exact video 01:28 - 01:33 behavior)
+    document.getElementById('btn-manage-history').addEventListener('click', () => {
+      showCoachmarkFor('pill-transactions', 'Tap to check your transaction history', 'transactions');
+    });
+    document.getElementById('btn-manage-balance').addEventListener('click', () => {
+      showCoachmarkFor('pill-bank-balance', 'Tap to check your bank balance', 'check-balance');
+    });
+    document.getElementById('coachmark-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'coachmark-overlay') {
+        document.getElementById('coachmark-overlay').classList.add('hidden');
       }
     });
-  });
 
-  const recentEl = document.getElementById('send-recent-txns');
-  if (recentEl) {
-    recentEl.innerHTML = state.transactions.slice(0, 4).map(renderTransactionCardHtml).join('');
-    attachTxnCardListeners(recentEl);
-  }
-}
+    // Global delegated clicks
+    document.addEventListener('click', (e) => {
+      const actionBtn = e.target.closest('[data-action]');
+      if (actionBtn) {
+        openAction(actionBtn.dataset.action);
+        return;
+      }
 
-function resolveRecipientByUpi(rawUpi) {
-  const cleanUpi = rawUpi.trim().toLowerCase();
-  const known = MOCK_CONTACTS.find((c) => c.upiId.toLowerCase() === cleanUpi);
-  if (known) return known;
+      const billerBtn = e.target.closest('[data-biller]');
+      if (billerBtn) {
+        openBillerCategory(billerBtn.dataset.biller);
+        return;
+      }
 
-  if (SUSPICIOUS_ACCOUNTS[cleanUpi]) {
-    const sus = SUSPICIOUS_ACCOUNTS[cleanUpi];
-    return {
-      id: 'sus-' + cleanUpi,
-      name: sus.name,
-      upiId: cleanUpi,
-      bank: sus.bank,
-      initials: getInitials(sus.name),
-      tone: 'avatar-red',
-      isKnown: false,
-      isVerifiedMerchant: false,
-      isSuspicious: true
-    };
-  }
+      const contactBtn = e.target.closest('[data-open-contact]');
+      if (contactBtn) {
+        openContactChat(contactBtn.dataset.openContact);
+        return;
+      }
 
-  // Generate realistic simulated name & bank from unknown UPI ID
-  const handlePart = cleanUpi.split('@')[0] || 'Unknown';
-  const bankSuffix = cleanUpi.split('@')[1] || 'upi';
-  const prettyName = handlePart
-    .replace(/[._-]+/g, ' ')
-    .replace(/\d+/g, '')
-    .trim()
-    .replace(/\b\w/g, (ch) => ch.toUpperCase()) || 'Unverified User';
+      const txnBtn = e.target.closest('[data-open-txn]');
+      if (txnBtn) {
+        openTransactionReceiptSheet(txnBtn.dataset.openTxn);
+        return;
+      }
 
-  const bankLookup = {
-    okicici: 'ICICI Bank',
-    okhdfcbank: 'HDFC Bank',
-    oksbi: 'State Bank of India',
-    okaxis: 'Axis Bank',
-    ybl: 'Yes Bank (Third-Party App)',
-    paytm: 'Paytm Payments Bank'
-  };
+      if (e.target.closest('#btn-toggle-more-people')) {
+        peopleExpanded = !peopleExpanded;
+        renderHomeTab();
+        return;
+      }
 
-  return {
-    id: 'unk-' + cleanUpi,
-    name: `${prettyName} (Unverified)`,
-    upiId: cleanUpi,
-    bank: bankLookup[bankSuffix] || 'Unknown / Unverified Bank',
-    initials: getInitials(prettyName),
-    tone: 'avatar-amber',
-    isKnown: false,
-    isVerifiedMerchant: false,
-    isSuspicious: false
-  };
-}
+      if (e.target.closest('[data-close-subscreen]')) {
+        closeTopSubscreen();
+        return;
+      }
 
-function renderStep2Verify() {
-  const r = ui.draftPayment?.recipient;
-  if (!r) return;
+      const bankPick = e.target.closest('[data-pick-bank]');
+      if (bankPick) {
+        linkBankAccount(bankPick.dataset.pickBank);
+        return;
+      }
 
-  let bannerClass = 'verify-warn';
-  let bannerText = t('unknownRecipientBanner');
-  let iconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+      if (e.target.closest('#btn-empty-add-bank')) {
+        openAddBankSheet();
+        return;
+      }
 
-  if (r.isSuspicious) {
-    bannerClass = 'verify-danger';
-    bannerText = t('suspiciousRecipientBanner');
-  } else if (r.isKnown) {
-    bannerClass = 'verify-safe';
-    bannerText = t('verifiedMatchBanner');
-    iconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
-  }
+      const revealBtn = e.target.closest('[data-reveal-bank]');
+      if (revealBtn) {
+        const idx = Number(revealBtn.dataset.revealBank);
+        const bank = state.banks[idx];
+        if (!bank) return;
+        openUpiPinSheet(bank, () => {
+          closeSheet();
+          bank._revealed = true;
+          renderCheckBalance();
+        });
+        return;
+      }
 
-  document.getElementById('verify-recipient-card').innerHTML = `
-    <div class="recipient-verified-mark"><span class="avatar avatar-lg ${escapeHtml(r.tone)}">${escapeHtml(r.initials)}</span>${r.isKnown ? '<span class="trusted-tick" aria-label="Trusted contact">✓</span>' : ''}</div>
-    <div>
-      <h4 class="verify-name">${escapeHtml(r.name)}</h4>
-      <p class="verify-upi">${escapeHtml(r.upiId)}</p>
-    </div>
-    <div class="account-details-card"><span class="account-details-label">Account details</span><strong>${escapeHtml(r.bank)}</strong><span>${r.isVerifiedMerchant ? 'Verified merchant account' : r.isKnown ? 'Trusted saved account' : 'New account — verify before paying'}</span></div>
-    <div class="verify-status-banner ${bannerClass}">
-      ${iconSvg}
-      <span>${escapeHtml(bannerText)}</span>
-    </div>
-  `;
-}
+      const opBtn = e.target.closest('[data-pick-operator]');
+      if (opBtn) {
+        openRechargePlansSheet(opBtn.dataset.pickOperator);
+        return;
+      }
 
-function renderStep3Banner() {
-  const r = ui.draftPayment?.recipient;
-  if (!r) return;
-  document.getElementById('step3-recipient-banner').innerHTML = `
-    <span class="avatar ${escapeHtml(r.tone)}">${escapeHtml(r.initials)}</span>
-    <div>
-      <strong>${escapeHtml(r.name)}</strong>
-      <span>${escapeHtml(r.upiId)} • ${escapeHtml(r.bank)}</span>
-    </div>
-  `;
-}
+      const payBillBtn = e.target.closest('[data-pay-bill]');
+      if (payBillBtn) {
+        closeSheet();
+        openPaymentConfirmSheet({
+          recipientName: payBillBtn.dataset.payBill,
+          recipientUpi: 'recharge@bharatbill',
+          presetAmount: Number(payBillBtn.dataset.billAmt)
+        });
+        return;
+      }
 
-function renderStep4Review() {
-  const { recipient, amount, purpose } = ui.draftPayment || {};
-  if (!recipient) return;
+      const billerPay = e.target.closest('[data-open-biller-pay]');
+      if (billerPay) {
+        openBillerPaySheet(billerPay.dataset.openBillerPay);
+        return;
+      }
 
-  const risk = evaluatePaymentRisk(ui.draftPayment);
-  ui.draftPayment.risk = risk;
+      const langPick = e.target.closest('[data-pick-lang]');
+      if (langPick) {
+        state.user.language = langPick.dataset.pickLang.split(' ')[0];
+        saveState();
+        closeSheet();
+        renderYouTab();
+        showToast(`Language set to ${state.user.language}`);
+        return;
+      }
 
-  document.getElementById('review-summary-card').innerHTML = `
-    <div class="review-amount-hero">
-      <span>${escapeHtml(t('amountLabel'))}</span>
-      <strong>${formatINR(amount)}</strong>
-    </div>
-    <div class="detail-kv-list">
-      <div class="detail-kv">
-        <span>${escapeHtml(t('payingLabel'))}</span>
-        <strong>${escapeHtml(recipient.name)}</strong>
-      </div>
-      <div class="detail-kv">
-        <span>${escapeHtml(t('upiIdLabel'))}</span>
-        <strong>${escapeHtml(recipient.upiId)}</strong>
-      </div>
-      <div class="detail-kv">
-        <span>${escapeHtml(t('bankNameLabel'))}</span>
-        <strong>${escapeHtml(recipient.bank)}</strong>
-      </div>
-      <div class="detail-kv">
-        <span>${escapeHtml(t('purposeLabel'))}</span>
-        <strong>${escapeHtml(purpose || '—')}</strong>
-      </div>
-      <div class="detail-kv">
-        <span>${escapeHtml(t('safetyCheckLabel'))}</span>
-        <strong>${escapeHtml(risk.isRisky ? t('riskDetectedHeader').replace(':', '') : t('safetyNormalPass'))}</strong>
-      </div>
-    </div>
-  `;
-}
+      const toastBtn = e.target.closest('[data-toast-msg]');
+      if (toastBtn) {
+        closeSheet();
+        showToast(toastBtn.dataset.toastMsg);
+        return;
+      }
 
-// ============================================================================
-// 8. REAL-TIME SCAM DETECTION & INTERRUPTING WARNING MODAL
-// ============================================================================
-function evaluatePaymentRisk(payment) {
-  const reasons = [];
-  const r = payment.recipient;
-  const amount = Number(payment.amount || 0);
-  const purposeLower = String(payment.purpose || '').toLowerCase();
-
-  if (!r.isKnown && !r.isVerifiedMerchant) {
-    reasons.push(t('riskUnknown'));
-  }
-  if (r.isSuspicious) {
-    reasons.push(t('riskSuspicious'));
-  }
-  if (amount >= LARGE_AMOUNT_THRESHOLD) {
-    reasons.push(t('riskLargeAmount'));
-  }
-  if (payment.isCollectRequest) {
-    reasons.push(t('riskCollect'));
-  }
-  if (SUSPICIOUS_KEYWORDS.some((kw) => purposeLower.includes(kw))) {
-    reasons.push(t('riskKeyword'));
-  }
-
-  return {
-    isRisky: reasons.length > 0,
-    isCritical: r.isSuspicious || payment.isCollectRequest || reasons.length >= 2,
-    reasons
-  };
-}
-
-function showScamWarningModal(risk, onContinue) {
-  ui.scamContinueHandler = onContinue;
-
-  const iconCircle = document.getElementById('scam-icon-circle');
-  iconCircle.classList.toggle('amber', !risk.isCritical);
-
-  const reasonsBox = document.getElementById('scam-reasons-box');
-  reasonsBox.innerHTML = `
-    <strong>${escapeHtml(t('riskDetectedHeader'))}</strong>
-    <ul>
-      ${risk.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join('')}
-    </ul>
-  `;
-
-  els.scamModal.classList.remove('hidden');
-}
-
-function closeScamModal() {
-  els.scamModal.classList.add('hidden');
-  ui.scamContinueHandler = null;
-}
-
-function handleConfirmPaymentClick() {
-  if (!ui.draftPayment) return;
-  const risk = evaluatePaymentRisk(ui.draftPayment);
-  ui.draftPayment.risk = risk;
-
-  if (risk.isRisky) {
-    showScamWarningModal(risk, () => {
-      proceedAfterScamCheck(true);
+      if (e.target.closest('[data-menu]')) {
+        showToast('Help & feedback • Terms • Privacy');
+      }
     });
-  } else {
-    proceedAfterScamCheck(false);
-  }
-}
 
-function proceedAfterScamCheck(continuedPastWarning) {
-  const payment = ui.draftPayment;
-  const fg = state.familyGuard;
-  const needsThresholdApproval = fg && fg.name && Number(payment.amount) > Number(fg.threshold);
-  const needsUnusualApproval = fg && fg.name && fg.approveUnusual && payment.risk?.isRisky;
+    // Backdrop close
+    document.getElementById('sheet-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'sheet-backdrop') closeSheet();
+    });
 
-  if (needsThresholdApproval || needsUnusualApproval) {
-    ui.pendingFamilyTxnId = null;
-    ui.draftPayment.continuedPastWarning = continuedPastWarning;
-    ui.draftPayment.familyReasons = [];
-    if (needsThresholdApproval) {
-      ui.draftPayment.familyReasons.push(`${t('familyReasonThreshold')} ${formatINR(fg.threshold)}`);
-    }
-    if (needsUnusualApproval) {
-      ui.draftPayment.familyReasons.push(t('familyReasonUnusual'));
-    }
-    renderFamilyApprovalScreen(false);
-    navigateTo('family-approval');
-    return;
-  }
-
-  // Normal safe payment completes immediately
-  finalizeSimulatedPayment('success', continuedPastWarning ? t('safetyCautionPass') : t('safetyNormalPass'));
-}
-
-// ============================================================================
-// 9. TRUSTED FAMILY MEMBER APPROVAL SIMULATION
-// ============================================================================
-function renderFamilyApprovalScreen(isPendingState) {
-  const fg = state.familyGuard;
-  const payment = ui.draftPayment;
-  if (!fg || !payment) return;
-
-  const card = document.getElementById('family-gate-card');
-  const reasonsList = (payment.familyReasons || [])
-    .map((msg) => `<li>${escapeHtml(msg)}</li>`)
-    .join('');
-
-  if (!isPendingState) {
-    card.innerHTML = `
-      <div class="gate-hero">
-        <div class="gate-icon gate-icon-amber" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </div>
-        <h3 class="step-heading">${escapeHtml(t('familyRequiredTitle'))}</h3>
-        <p class="step-subtext">${escapeHtml(t('familyRequiredDesc'))}</p>
-      </div>
-
-      <div class="detail-kv-list">
-        <div class="detail-kv">
-          <span>${escapeHtml(t('familyNameLabel'))}</span>
-          <strong>${escapeHtml(fg.name)} (${escapeHtml(fg.relation)})</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('familyPhoneLabel'))}</span>
-          <strong>${escapeHtml(fg.phone)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('payingLabel'))}</span>
-          <strong>${escapeHtml(payment.recipient.name)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('amountLabel'))}</span>
-          <strong>${formatINR(payment.amount)}</strong>
-        </div>
-      </div>
-
-      <div class="scam-reasons-box">
-        <ul>${reasonsList}</ul>
-      </div>
-
-      <div class="sim-notice-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-        <span>${escapeHtml(t('familySimNotice'))}</span>
-      </div>
-
-      <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-send-family-req">
-        ${escapeHtml(t('sendApprovalReqBtn'))}
-      </button>
-    `;
-
-    document.getElementById('btn-send-family-req').addEventListener('click', () => {
-      // Create a pending transaction record right away
-      const txn = recordTransaction({
-        status: 'pending',
-        safetyNote: `Awaiting simulated approval from ${fg.name}`
+    // Scanner actions
+    document.getElementById('btn-scanner-flash').addEventListener('click', () => {
+      document.getElementById('scanner-camera-bg').classList.toggle('flash-on');
+      showToast('Flashlight toggled');
+    });
+    document.getElementById('btn-upload-qr').addEventListener('click', () => {
+      document.getElementById('qr-file-input').click();
+    });
+    document.getElementById('qr-file-input').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        closeTopSubscreen();
+        openPaymentConfirmSheet({
+          recipientName: 'Scanned QR Merchant',
+          recipientUpi: 'merchant.qr@okicici',
+          presetAmount: 150
+        });
+      }
+    });
+    document.querySelectorAll('[data-sim-qr]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeTopSubscreen();
+        if (btn.dataset.simQr === 'merchant') {
+          openPaymentConfirmSheet({
+            recipientName: 'GUJARAT STATE ROAD TRANSPORT CORPORATION',
+            recipientUpi: 'gsrtc.ticket@okicici',
+            contactId: 'gsrtc',
+            presetAmount: 412
+          });
+        } else {
+          openPaymentConfirmSheet({
+            recipientName: 'Chitt Hirpara',
+            recipientUpi: 'chitt.hirpara@okaxis',
+            contactId: 'chitt'
+          });
+        }
       });
-      txn.approvalRequested = true;
+    });
+
+    // Pay anyone search
+    document.getElementById('input-pay-anyone').addEventListener('input', (e) => {
+      renderPayAnyone(e.target.value);
+    });
+
+    // Bank transfer form
+    document.getElementById('btn-search-ifsc').addEventListener('click', () => {
+      document.getElementById('bt-ifsc').value = 'SBIN0001234';
+      showToast('IFSC auto-filled: State Bank of India');
+    });
+    document.getElementById('bank-transfer-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const acc = document.getElementById('bt-account').value.trim();
+      const reacc = document.getElementById('bt-reaccount').value.trim();
+      const ifsc = document.getElementById('bt-ifsc').value.trim().toUpperCase();
+      const name = document.getElementById('bt-name').value.trim();
+      const err = document.getElementById('bt-error');
+
+      if (acc.length < 6 || acc !== reacc) {
+        err.textContent = 'Account numbers must match (minimum 6 digits)';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      state.bankTransfers.unshift({ name, ifsc, last4: acc.slice(-4) });
       saveState();
-      ui.pendingFamilyTxnId = txn.id;
-      renderFamilyApprovalScreen(true);
+      openPaymentConfirmSheet({
+        recipientName: name,
+        recipientUpi: `A/C •••• ${acc.slice(-4)} (${ifsc})`
+      });
     });
-  } else {
-    card.innerHTML = `
-      <div class="pending-pulse-box">
-        <strong>${escapeHtml(t('pendingApprovalTitle'))}</strong>
-        <p>${escapeHtml(t('pendingApprovalDesc'))} <strong>${escapeHtml(fg.name)}</strong> (${escapeHtml(fg.phone)})</p>
-      </div>
 
-      <div class="detail-kv-list">
-        <div class="detail-kv">
-          <span>${escapeHtml(t('payingLabel'))}</span>
-          <strong>${escapeHtml(payment.recipient.name)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('amountLabel'))}</span>
-          <strong>${formatINR(payment.amount)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('txnStatusLabel'))}</span>
-          <strong>${escapeHtml(t('statusPending'))}</strong>
-        </div>
-      </div>
-
-      <div class="sim-approver-box">
-        <span class="sim-approver-title">${escapeHtml(t('simApproverHeading'))}</span>
-        <p class="sim-disclaimer" style="text-align:left">Enter the guardian OTP to approve this one payment. Demo OTP: <strong>2468</strong>.</p>
-        <input id="family-approval-otp" class="text-input otp-input" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit OTP" aria-label="Guardian approval OTP" />
-        <p class="field-error hidden" id="family-otp-error"></p>
-        <div class="approver-btn-row">
-          <button type="button" class="btn btn-emerald" id="btn-family-approve">
-            ${escapeHtml(t('approveAsBtn'))} ${escapeHtml(fg.name.split(' ')[0])}
-          </button>
-          <button type="button" class="btn btn-danger-outline" id="btn-family-reject">
-            ${escapeHtml(t('rejectAsBtn'))} ${escapeHtml(fg.name.split(' ')[0])}
-          </button>
-        </div>
-      </div>
-    `;
-
-    document.getElementById('btn-family-approve').addEventListener('click', () => approveWithGuardianOtp());
-    document.getElementById('btn-family-reject').addEventListener('click', () => {
-      resolvePendingFamilyTxn('failed');
+    // Mobile recharge self tap
+    document.getElementById('btn-recharge-self').addEventListener('click', () => {
+      document.getElementById('recharge-phone-input').value = state.user.phone;
+      openRechargePlansSheet('Jio Prepaid');
     });
-  }
-}
+    document.getElementById('btn-recharge-contacts').addEventListener('click', () => {
+      document.getElementById('recharge-phone-input').value = '9876543210';
+      showToast('Picked contact: Chitt Hirpara');
+    });
 
-function resolvePendingFamilyTxn(outcome) {
-  const fg = state.familyGuard;
-  const txn = state.transactions.find((item) => item.id === ui.pendingFamilyTxnId);
-
-  if (txn) {
-    txn.status = outcome;
-    if (outcome === 'success') {
-      state.balance = Math.max(0, Number(state.balance) - Number(txn.amount));
-      txn.safetyNote = `Approved by ${fg.name} with guardian OTP (Simulated)`;
-      txn.approvalUsed = true;
-    } else {
-      txn.safetyNote = `Rejected by ${fg.name} (Simulated)`;
-    }
-    saveState();
-    showPaymentResultScreen(txn);
-  }
-  ui.pendingFamilyTxnId = null;
-}
-
-function approveWithGuardianOtp() {
-  const input = document.getElementById('family-approval-otp');
-  const error = document.getElementById('family-otp-error');
-  if (!input || input.value.trim() !== '2468') {
-    if (error) {
-      error.textContent = 'Enter the correct 4-digit guardian OTP.';
-      error.classList.remove('hidden');
-    }
-    return;
-  }
-  resolvePendingFamilyTxn('success');
-}
-
-function openGuardianRequest(txnId) {
-  const txn = state.transactions.find((item) => item.id === txnId && item.status === 'pending');
-  const fg = state.familyGuard;
-  if (!txn || !fg) return;
-  ui.pendingFamilyTxnId = txn.id;
-  document.getElementById('family-gate-card').innerHTML = `
-    <div class="gate-hero"><div class="gate-icon gate-icon-amber">✓</div><h3 class="step-heading">Approval request</h3><p class="step-subtext">Approve this single payment only after checking the recipient and amount.</p></div>
-    <div class="detail-kv-list"><div class="detail-kv"><span>Recipient</span><strong>${escapeHtml(txn.recipientName)}</strong></div><div class="detail-kv"><span>Amount</span><strong>${formatINR(txn.amount)}</strong></div><div class="detail-kv"><span>Purpose</span><strong>${escapeHtml(txn.purpose)}</strong></div><div class="detail-kv"><span>Requested by</span><strong>Abhishek</strong></div></div>
-    <div class="sim-approver-box"><span class="sim-approver-title">Guardian confirmation</span><p class="sim-disclaimer" style="text-align:left">Enter your OTP to approve this one transaction. Demo OTP: <strong>2468</strong>.</p><input id="family-approval-otp" class="text-input otp-input" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit OTP" /><p class="field-error hidden" id="family-otp-error"></p><div class="approver-btn-row"><button type="button" class="btn btn-emerald" id="btn-family-approve">Approve payment</button><button type="button" class="btn btn-danger-outline" id="btn-family-reject">Reject</button></div></div>`;
-  document.getElementById('btn-family-approve').addEventListener('click', approveWithGuardianOtp);
-  document.getElementById('btn-family-reject').addEventListener('click', () => resolvePendingFamilyTxn('failed'));
-  navigateTo('family-approval');
-}
-
-function recordTransaction({ status, safetyNote }) {
-  const payment = ui.draftPayment;
-  const txn = {
-    id: 'TXN-' + Math.floor(100000 + Math.random() * 900000),
-    recipientName: payment.recipient.name,
-    upiId: payment.recipient.upiId,
-    bank: payment.recipient.bank,
-    initials: payment.recipient.initials,
-    tone: payment.recipient.tone,
-    amount: Number(payment.amount),
-    purpose: payment.purpose || 'UPI Payment',
-    status,
-    dateLabel: formatCurrentTimestamp(),
-    safetyNote,
-    report: null
-  };
-
-  if (status === 'success') {
-    state.balance = Math.max(0, Number(state.balance) - txn.amount);
-  }
-  state.transactions.unshift(txn);
-  saveState();
-  return txn;
-}
-
-function finalizeSimulatedPayment(status, safetyNote) {
-  const txn = recordTransaction({ status, safetyNote });
-  showPaymentResultScreen(txn);
-}
-
-function showPaymentResultScreen(txn) {
-  const isSuccess = txn.status === 'success';
-  const card = document.getElementById('payment-result-card');
-
-  card.innerHTML = `
-    <div class="gate-hero">
-      <div class="gate-icon ${isSuccess ? 'gate-icon-green' : 'gate-icon-red'}" aria-hidden="true">
-        ${isSuccess
-          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>'
-          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+    // Transactions search & filter chips
+    document.getElementById('input-search-txns').addEventListener('input', (e) => {
+      txnFilter.query = e.target.value;
+      renderTransactionsList();
+    });
+    document.querySelectorAll('#txn-filter-bar .filter-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const f = chip.dataset.filter;
+        if (f === 'method') {
+          txnFilter.method = txnFilter.method === 'All' ? 'UPI Circle' : 'All';
+          chip.classList.toggle('active', txnFilter.method !== 'All');
+          chip.textContent = txnFilter.method === 'All' ? 'Payment method ▾' : 'UPI Circle ×';
+          renderTransactionsList();
+        } else {
+          showToast(`Showing all transactions (${f} filter)`);
         }
-      </div>
-      <h3 class="step-heading">${escapeHtml(isSuccess ? t('paymentSuccessTitle') : t('paymentRejectedTitle'))}</h3>
-      <p class="step-subtext">${escapeHtml(isSuccess ? t('paymentSuccessSub') : t('paymentRejectedSub'))}</p>
-    </div>
+      });
+    });
 
-    <div class="review-amount-hero">
-      <span>${escapeHtml(t('amountLabel'))}</span>
-      <strong>${formatINR(txn.amount)}</strong>
-    </div>
+    // Chat Pay & Send Message
+    document.getElementById('btn-chat-pay').addEventListener('click', () => {
+      const contact = getContactById(activeChatContactId);
+      if (!contact) return;
+      openPaymentConfirmSheet({
+        recipientName: contact.fullName,
+        recipientUpi: contact.upi,
+        contactId: contact.id
+      });
+    });
+    document.getElementById('btn-chat-send').addEventListener('click', () => {
+      const inp = document.getElementById('chat-msg-input');
+      const text = inp.value.trim();
+      if (!text || !activeChatContactId) return;
+      if (!state.chatMessages[activeChatContactId]) state.chatMessages[activeChatContactId] = [];
+      state.chatMessages[activeChatContactId].push({ text, ts: Date.now() });
+      saveState();
+      inp.value = '';
+      renderChatThread();
+    });
+    document.getElementById('chat-msg-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('btn-chat-send').click();
+    });
 
-    <div class="detail-kv-list">
-      <div class="detail-kv">
-        <span>${escapeHtml(t('payingLabel'))}</span>
-        <strong>${escapeHtml(txn.recipientName)}</strong>
-      </div>
-      <div class="detail-kv">
-        <span>${escapeHtml(t('upiIdLabel'))}</span>
-        <strong>${escapeHtml(txn.upiId)}</strong>
-      </div>
-      <div class="detail-kv">
-        <span>${escapeHtml(t('txnRefLabel'))}</span>
-        <strong>${escapeHtml(txn.id)}</strong>
-      </div>
-      <div class="detail-kv">
-        <span>${escapeHtml(t('txnSafetyLabel'))}</span>
-        <strong>${escapeHtml(txn.safetyNote)}</strong>
-      </div>
-    </div>
+    // Manage Bills search & "Add a payment" (matches 00:42-00:43)
+    document.getElementById('input-search-billers').addEventListener('input', (e) => {
+      const val = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('.biller-cat-card').forEach((card) => {
+        card.style.display = !val || card.innerText.toLowerCase().includes(val) ? '' : 'none';
+      });
+    });
+    document.getElementById('btn-add-payment-biller').addEventListener('click', () => {
+      openSheet(`
+        <h3 class="sheet-title">Add a payment</h3>
+        <p class="sheet-sub">Search by nickname or select category</p>
+        <div class="gpay-field" style="margin-bottom:12px;">
+          <input type="text" id="biller-nickname-search" placeholder="Search by nickname" />
+        </div>
+        <button type="button" class="sheet-option-btn" id="pick-add-mobile"><span>Mobile recharge</span><span>›</span></button>
+        <button type="button" class="sheet-option-btn" id="pick-add-elec"><span>Electricity</span><span>›</span></button>
+        <button type="button" class="sheet-option-btn" id="pick-add-dth"><span>DTH / Cable TV</span><span>›</span></button>
+      `);
+      document.getElementById('pick-add-mobile').onclick = () => {
+        closeSheet();
+        openAction('mobile-recharge');
+      };
+      document.getElementById('pick-add-elec').onclick = () => {
+        closeSheet();
+        openBillerCategory('electricity');
+      };
+      document.getElementById('pick-add-dth').onclick = () => {
+        closeSheet();
+        openBillerCategory('dth');
+      };
+    });
+    document.getElementById('btn-bills-view-all').addEventListener('click', () => showToast('All 9 bill categories shown'));
+    document.querySelector('[data-biller-direct="JioHotstar"]').addEventListener('click', () => {
+      openPaymentConfirmSheet({
+        recipientName: 'JioHotstar Subscription',
+        recipientUpi: 'jiohotstar@okicici',
+        presetAmount: 299
+      });
+    });
 
-    <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-result-home">${escapeHtml(t('doneHomeBtn'))}</button>
-    <button type="button" class="btn btn-secondary btn-block" id="btn-result-history">${escapeHtml(t('viewHistoryBtn'))}</button>
-  `;
+    // Supplier search
+    document.getElementById('input-search-supplier').addEventListener('input', (e) => {
+      renderBillerList(activeBillerCategory, e.target.value);
+    });
 
-  navigateTo('payment-result');
-
-  document.getElementById('btn-result-home').addEventListener('click', () => navigateTo('home'));
-  document.getElementById('btn-result-history').addEventListener('click', () => navigateTo('history'));
-}
-
-// ============================================================================
-// 10. QR CODE SAFETY SIMULATOR
-// ============================================================================
-function simulateQrScan(type) {
-  const previewCard = document.getElementById('qr-preview-card');
-  const recipient = type === 'safe'
-    ? MOCK_CONTACTS.find((c) => c.id === 'c3') // Annapurna Kirana Store
-    : resolveRecipientByUpi('unknown.qrpay77@ybl');
-
-  const isSafe = Boolean(recipient.isKnown || recipient.isVerifiedMerchant);
-
-  previewCard.innerHTML = `
-    <div class="verify-status-banner ${isSafe ? 'verify-safe' : 'verify-warn'}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        ${isSafe
-          ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'
-          : '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+    // Google Play Recharge
+    document.querySelectorAll('[data-gplay-amt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-gplay-amt]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('gplay-amt-input').value = btn.dataset.gplayAmt;
+      });
+    });
+    document.getElementById('btn-gplay-pay').addEventListener('click', () => {
+      const amt = Number(document.getElementById('gplay-amt-input').value);
+      if (!amt || amt < 10 || amt > 5000) {
+        showToast('Enter amount between ₹10 and ₹5,000');
+        return;
+      }
+      openPaymentConfirmSheet({
+        recipientName: 'Google Play Recharge Code',
+        recipientUpi: 'googleplay@okaxis',
+        presetAmount: amt
+      });
+    });
+    document.getElementById('btn-gplay-edit-acct').addEventListener('click', () => {
+      openSheet(`
+        <h3 class="sheet-title">Edit Google account email</h3>
+        <div class="gpay-form mt-16">
+          <div class="gpay-field"><label>Email</label><input type="email" id="edit-gplay-email" value="${state.user.email}" /></div>
+          <button type="button" class="btn-gpay-primary full-width" id="btn-save-gplay-email">Save</button>
+        </div>
+      `);
+      document.getElementById('btn-save-gplay-email').onclick = () => {
+        const val = document.getElementById('edit-gplay-email').value.trim();
+        if (val) {
+          state.user.email = val;
+          saveState();
+          document.getElementById('gplay-email-display').textContent = val;
+          document.getElementById('gplay-email-sub').textContent = val;
         }
-      </svg>
-      <span>${escapeHtml(isSafe ? t('qrVerifiedMerchant') : t('qrUnknownWarning'))}</span>
-    </div>
-
-    <div class="mini-recipient-banner mt-sm">
-      <span class="avatar ${escapeHtml(recipient.tone)}">${escapeHtml(recipient.initials)}</span>
-      <div>
-        <strong>${escapeHtml(recipient.name)}</strong>
-        <span>${escapeHtml(recipient.upiId)} • ${escapeHtml(recipient.bank)}</span>
-      </div>
-    </div>
-
-    <button type="button" class="btn btn-primary btn-lg btn-block mt-sm" id="btn-qr-proceed">
-      ${escapeHtml(t('proceedToAmountBtn'))}
-    </button>
-  `;
-
-  previewCard.classList.remove('hidden');
-  document.getElementById('btn-qr-proceed').addEventListener('click', () => {
-    startSendFlowWithRecipient(recipient, 3);
-  });
-}
-
-// ============================================================================
-// 11. TRANSACTION HISTORY, DETAILS & ONE-TAP REPORT / DISPUTE
-// ============================================================================
-function renderTransactionCardHtml(txn) {
-  const statusMap = {
-    success: { cls: 'status-success', text: t('statusSuccess') },
-    pending: { cls: 'status-pending', text: t('statusPending') },
-    failed: { cls: 'status-failed', text: t('statusFailed') }
-  };
-  const st = statusMap[txn.status] || statusMap.pending;
-  const reportLabel = txn.report ? t('reportedBadge') : t('reportDisputeBtn');
-
-  return `
-    <article class="txn-card">
-      <button type="button" class="txn-main-row" data-open-txn="${escapeHtml(txn.id)}">
-        <div class="txn-left">
-          <span class="avatar ${escapeHtml(txn.tone)}">${escapeHtml(txn.initials)}</span>
-          <div class="txn-info">
-            <div class="txn-name">${escapeHtml(txn.recipientName)}</div>
-            <div class="txn-meta">${escapeHtml(txn.dateLabel)}</div>
-          </div>
-        </div>
-        <div class="txn-right">
-          <div class="txn-amount">${formatINR(txn.amount)}</div>
-          <span class="status-pill ${st.cls}">${escapeHtml(st.text)}</span>
-        </div>
-      </button>
-      <div class="txn-footer-row">
-        <span class="txn-purpose-tag">${escapeHtml(txn.purpose)}</span>
-        <button type="button" class="btn-report-inline ${txn.report ? 'reported' : ''}" data-report-txn="${escapeHtml(txn.id)}">
-          ${escapeHtml(reportLabel)}
-        </button>
-      </div>
-    </article>
-  `;
-}
-
-function attachTxnCardListeners(container) {
-  container.querySelectorAll('[data-open-txn]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      openTxnDetail(btn.dataset.openTxn);
+        closeSheet();
+      };
     });
-  });
+    document.getElementById('btn-gplay-add-acct').addEventListener('click', () =>
+      document.getElementById('btn-gplay-edit-acct').click()
+    );
+    document.getElementById('btn-gplay-help').addEventListener('click', () =>
+      showToast('Recharge codes are delivered instantly to your email')
+    );
 
-  container.querySelectorAll('[data-report-txn]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openReportFlow(btn.dataset.reportTxn);
-    });
-  });
-}
-
-function renderHistory() {
-  const listEl = document.getElementById('history-txn-list');
-  const countPill = document.getElementById('history-count-pill');
-
-  const query = ui.historySearch.trim().toLowerCase();
-  const filtered = state.transactions.filter((txn) => {
-    const matchesStatus = ui.historyFilter === 'all' || txn.status === ui.historyFilter;
-    const matchesQuery = !query ||
-      txn.recipientName.toLowerCase().includes(query) ||
-      txn.upiId.toLowerCase().includes(query) ||
-      txn.purpose.toLowerCase().includes(query);
-    return matchesStatus && matchesQuery;
-  });
-
-  countPill.textContent = filtered.length;
-
-  if (filtered.length === 0) {
-    listEl.innerHTML = `<div class="empty-state">${escapeHtml(t('noTxnsFound'))}</div>`;
-    return;
-  }
-
-  listEl.innerHTML = filtered.map(renderTransactionCardHtml).join('');
-  attachTxnCardListeners(listEl);
-}
-
-function openTxnDetail(txnId) {
-  ui.selectedTxnId = txnId;
-  renderTxnDetail(txnId);
-  navigateTo('txn-detail');
-}
-
-function renderTxnDetail(txnId) {
-  const txn = state.transactions.find((item) => item.id === txnId);
-  if (!txn) return;
-
-  const statusText = txn.status === 'success'
-    ? t('statusSuccess')
-    : txn.status === 'pending'
-      ? t('statusPending')
-      : t('statusFailed');
-
-  const reportBlock = txn.report
-    ? `
-      <div class="verify-status-banner verify-safe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <div>
-          <strong>${escapeHtml(t('reportedBadge'))}: ${escapeHtml(txn.report.refId)}</strong><br/>
-          <span>${escapeHtml(txn.report.reason)}</span>
-        </div>
-      </div>
-    `
-    : '';
-
-  document.getElementById('txn-detail-content').innerHTML = `
-    <div class="card review-card">
-      <div class="review-amount-hero">
-        <span>${escapeHtml(t('amountLabel'))}</span>
-        <strong>${formatINR(txn.amount)}</strong>
-      </div>
-
-      <div class="detail-kv-list">
-        <div class="detail-kv">
-          <span>${escapeHtml(t('payingLabel'))}</span>
-          <strong>${escapeHtml(txn.recipientName)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('upiIdLabel'))}</span>
-          <strong>${escapeHtml(txn.upiId)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('bankNameLabel'))}</span>
-          <strong>${escapeHtml(txn.bank)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('txnRefLabel'))}</span>
-          <strong>${escapeHtml(txn.id)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('txnDateLabel'))}</span>
-          <strong>${escapeHtml(txn.dateLabel)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('txnStatusLabel'))}</span>
-          <strong>${escapeHtml(statusText)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('purposeLabel'))}</span>
-          <strong>${escapeHtml(txn.purpose)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('txnSafetyLabel'))}</span>
-          <strong>${escapeHtml(txn.safetyNote)}</strong>
-        </div>
-      </div>
-
-      ${reportBlock}
-
-      <button type="button" class="btn btn-danger-outline btn-lg btn-block" id="btn-detail-report">
-        ${escapeHtml(txn.report ? t('reportedBadge') : t('reportDisputeBtn'))}
-      </button>
-    </div>
-  `;
-
-  document.getElementById('btn-detail-report').addEventListener('click', () => {
-    openReportFlow(txn.id);
-  });
-}
-
-function openReportFlow(txnId) {
-  ui.reportTxnId = txnId;
-  const txn = state.transactions.find((item) => item.id === txnId);
-  if (!txn) return;
-
-  if (txn.report) {
-    renderReportConfirmation(txn, txn.report);
-  } else {
-    renderReportForm(txn);
-  }
-  navigateTo('report');
-}
-
-function renderReportForm(txn) {
-  const reasons = [
-    { id: 'wrong', text: t('reasonWrongPerson') },
-    { id: 'fraud', text: t('reasonFraud') },
-    { id: 'deducted', text: t('reasonNotReceived') },
-    { id: 'unauth', text: t('reasonUnauthorized') }
-  ];
-
-  const container = document.getElementById('report-flow-container');
-  container.innerHTML = `
-    <div class="sim-notice-box mb-sm">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-      <span>${escapeHtml(t('reportSimBanner'))}</span>
-    </div>
-
-    <div class="card mb-sm">
-      <div class="detail-kv-list">
-        <div class="detail-kv">
-          <span>${escapeHtml(t('payingLabel'))}</span>
-          <strong>${escapeHtml(txn.recipientName)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('amountLabel'))}</span>
-          <strong>${formatINR(txn.amount)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('txnDateLabel'))}</span>
-          <strong>${escapeHtml(txn.dateLabel)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('txnRefLabel'))}</span>
-          <strong>${escapeHtml(txn.id)}</strong>
-        </div>
-      </div>
-    </div>
-
-    <form id="report-form" class="card">
-      <label class="input-label">${escapeHtml(t('chooseReasonLabel'))}</label>
-      <div class="reason-list" id="report-reasons-list">
-        ${reasons.map((r, idx) => `
-          <label class="reason-option ${idx === 0 ? 'selected' : ''}">
-            <input type="radio" name="reportReason" value="${escapeHtml(r.text)}" ${idx === 0 ? 'checked' : ''} />
-            <span>${escapeHtml(r.text)}</span>
-          </label>
-        `).join('')}
-      </div>
-
-      <label class="input-label" for="report-note-input">${escapeHtml(t('reportNoteLabel'))}</label>
-      <input type="text" id="report-note-input" class="text-input mb-sm" placeholder="${escapeHtml(t('reportNotePlaceholder'))}" />
-
-      <button type="submit" class="btn btn-primary btn-lg btn-block">${escapeHtml(t('submitReportBtn'))}</button>
-    </form>
-  `;
-
-  container.querySelectorAll('input[name="reportReason"]').forEach((radio) => {
-    radio.addEventListener('change', () => {
-      container.querySelectorAll('.reason-option').forEach((opt) => opt.classList.remove('selected'));
-      radio.closest('.reason-option').classList.add('selected');
-    });
-  });
-
-  document.getElementById('report-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const chosen = container.querySelector('input[name="reportReason"]:checked')?.value || reasons[0].text;
-    const note = document.getElementById('report-note-input').value.trim();
-
-    const reportObj = {
-      refId: 'SP-CMP-2026-' + Math.floor(1000 + Math.random() * 9000),
-      reason: chosen,
-      note,
-      submittedAt: formatCurrentTimestamp()
-    };
-
-    txn.report = reportObj;
-    saveState();
-    renderReportConfirmation(txn, reportObj);
-  });
-}
-
-function renderReportConfirmation(txn, reportObj) {
-  const container = document.getElementById('report-flow-container');
-  container.innerHTML = `
-    <div class="card result-card">
-      <div class="gate-hero">
-        <div class="gate-icon gate-icon-green" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-        </div>
-        <h3 class="step-heading">${escapeHtml(t('reportSuccessTitle'))}</h3>
-        <p class="step-subtext">${escapeHtml(t('reportSuccessSub'))}</p>
-      </div>
-
-      <div class="review-amount-hero">
-        <span>${escapeHtml(t('complaintRefLabel'))}</span>
-        <strong style="font-size:1.35rem">${escapeHtml(reportObj.refId)}</strong>
-      </div>
-
-      <div class="detail-kv-list">
-        <div class="detail-kv">
-          <span>${escapeHtml(t('txnRefLabel'))}</span>
-          <strong>${escapeHtml(txn.id)}</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('payingLabel'))}</span>
-          <strong>${escapeHtml(txn.recipientName)} (${formatINR(txn.amount)})</strong>
-        </div>
-        <div class="detail-kv">
-          <span>${escapeHtml(t('chooseReasonLabel'))}</span>
-          <strong>${escapeHtml(reportObj.reason)}</strong>
-        </div>
-      </div>
-
-      <div class="sim-notice-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-        <span>${escapeHtml(t('reportSimBanner'))}</span>
-      </div>
-
-      <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-report-done-history">
-        ${escapeHtml(t('viewHistoryBtn'))}
-      </button>
-    </div>
-  `;
-
-  document.getElementById('btn-report-done-history').addEventListener('click', () => {
-    navigateTo('history');
-  });
-}
-
-// ============================================================================
-// 12. PROFILE & TRUSTED FAMILY GUARD MODAL
-// ============================================================================
-function renderProfile() {
-  syncProfileLangButtons();
-  const fg = state.familyGuard;
-  const summaryEl = document.getElementById('profile-family-summary');
-
-  if (fg && fg.name) {
-    summaryEl.innerHTML = `
-      <div class="family-summary-row">
-        <div>
-          <strong>${escapeHtml(fg.name)} (${escapeHtml(fg.relation)})</strong>
-          <span>${escapeHtml(fg.phone)} • ${escapeHtml(t('familyActiveDesc'))} ${formatINR(fg.threshold)}</span>
-        </div>
-        <span class="threshold-badge">&gt; ${formatINR(fg.threshold)}</span>
-      </div>
-    `;
-  } else {
-    summaryEl.innerHTML = `<p class="step-subtext">${escapeHtml(t('familyNotSet'))}</p>`;
-  }
-}
-
-function openFamilyModal() {
-  const fg = state.familyGuard || {};
-  document.getElementById('family-name-input').value = fg.name || '';
-  document.getElementById('family-relation-input').value = fg.relation || '';
-  document.getElementById('family-phone-input').value = fg.phone || '';
-  document.getElementById('family-threshold-input').value = fg.threshold || 5000;
-  document.getElementById('family-unusual-toggle').checked = fg.approveUnusual !== false;
-  els.familyModal.classList.remove('hidden');
-}
-
-function closeFamilyModal() {
-  els.familyModal.classList.add('hidden');
-}
-
-// ============================================================================
-// 13. EVENT LISTENERS
-// ============================================================================
-function bindEvents() {
-  // Onboarding language selector
-  document.querySelectorAll('[data-lang-choice]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.language = btn.dataset.langChoice;
+    // CIBIL check
+    document.getElementById('btn-check-cibil-now').addEventListener('click', () => {
+      state.cibilChecked = true;
+      state.rewardsTotal += 10;
       saveState();
-      applyLanguage();
+      renderCibilView();
+      renderAllTabs();
+      showToast('CIBIL score fetched! Earned ₹10 cashback');
     });
-  });
 
-  // Onboarding Continue
-  document.getElementById('btn-onboarding-continue').addEventListener('click', () => {
-    state.onboarded = true;
-    saveState();
-    showMainApp('home');
-  });
-
-  // Header Controls
-  document.getElementById('btn-header-home').addEventListener('click', () => navigateTo('home'));
-
-  document.getElementById('btn-header-lang').addEventListener('click', () => {
-    state.language = state.language === 'en' ? 'hi' : 'en';
-    saveState();
-    applyLanguage();
-  });
-
-  els.btnToggleTextSize.addEventListener('click', () => {
-    state.largeText = !state.largeText;
-    saveState();
-    applyLargeTextPreference();
-    showToast(state.largeText ? t('largeTextOnToast') : t('largeTextOffToast'));
-  });
-
-  // Bottom Nav
-  document.querySelectorAll('.bottom-nav .nav-item').forEach((btn) => {
-    btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
-  });
-
-  // Home Dashboard actions
-  document.getElementById('btn-toggle-balance').addEventListener('click', () => {
-    state.hideBalance = !state.hideBalance;
-    saveState();
-    renderHome();
-  });
-
-  document.getElementById('btn-qa-send').addEventListener('click', () => startSendFlow(1));
-  document.getElementById('btn-home-all-contacts').addEventListener('click', () => startSendFlow(1));
-  document.getElementById('btn-send-see-history').addEventListener('click', () => navigateTo('history'));
-  document.getElementById('btn-qa-scan').addEventListener('click', () => {
-    document.getElementById('qr-preview-card').classList.add('hidden');
-    navigateTo('qr');
-  });
-  document.getElementById('btn-qa-request').addEventListener('click', () => navigateTo('request'));
-  document.getElementById('btn-qa-bank').addEventListener('click', () => showToast('Bank transfer setup is coming soon. Use Send Money for UPI transfers.'));
-  document.getElementById('btn-dashboard-promo').addEventListener('click', () => startSendFlow(1));
-  document.getElementById('btn-services-all').addEventListener('click', () => showToast('More bill payment services are coming soon.'));
-  document.querySelectorAll('[data-service]').forEach((btn) => {
-    btn.addEventListener('click', () => showToast(`${btn.dataset.service} service is coming soon.`));
-  });
-  document.getElementById('btn-home-see-history').addEventListener('click', () => navigateTo('history'));
-  document.getElementById('btn-home-manage-family').addEventListener('click', () => navigateTo('family-details'));
-
-  // Generic subview back buttons
-  document.querySelectorAll('[data-nav-back]').forEach((btn) => {
-    btn.addEventListener('click', () => navigateTo(btn.dataset.navBack));
-  });
-
-  // Send Money Step navigation
-  document.getElementById('btn-send-back').addEventListener('click', () => {
-    if (ui.sendStep > 1) {
-      setSendStep(ui.sendStep - 1);
-    } else {
-      navigateTo('home');
-    }
-  });
-
-  document.getElementById('btn-verify-upi').addEventListener('click', () => {
-    const input = document.getElementById('input-upi-id');
-    const errEl = document.getElementById('upi-error-msg');
-    const val = input.value.trim();
-    const isValidUpi = /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(val);
-
-    if (!isValidUpi) {
-      errEl.textContent = t('invalidUpiError');
-      errEl.classList.remove('hidden');
-      return;
-    }
-
-    errEl.classList.add('hidden');
-    ui.draftPayment.recipient = resolveRecipientByUpi(val);
-    ui.draftPayment.isCollectRequest = false;
-    setSendStep(2);
-  });
-
-  // Demo quick scenario chips in Send Step 1
-  document.querySelectorAll('[data-test-upi]').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const upi = chip.dataset.testUpi;
-      document.getElementById('input-upi-id').value = upi;
-      document.getElementById('upi-error-msg').classList.add('hidden');
-      ui.draftPayment.recipient = resolveRecipientByUpi(upi);
-      ui.draftPayment.isCollectRequest = false;
-      setSendStep(2);
+    // Personal Loan
+    document.getElementById('btn-loan-apply').addEventListener('click', () => {
+      openSheet(`
+        <h3 class="sheet-title">Personal loan estimator</h3>
+        <p class="sheet-sub">Interest starting at 9.99% p.a.</p>
+        <div class="gpay-form">
+          <div class="gpay-field"><label>Loan amount (₹30,000 - ₹40,00,000)</label><input type="number" id="loan-amt-calc" value="100000" min="30000" max="4000000" /></div>
+          <div id="loan-emi-out" style="background:#f0f4f9;padding:12px;border-radius:12px;font-size:14px;">Estimated EMI (24 months): <strong>₹4,614/mo</strong></div>
+          <button type="button" class="btn-gpay-primary full-width" id="btn-submit-loan-req">Check instant offers</button>
+        </div>
+      `);
+      document.getElementById('loan-amt-calc').oninput = (e) => {
+        const p = Number(e.target.value) || 0;
+        const emi = Math.round((p * 1.11) / 24);
+        document.getElementById('loan-emi-out').innerHTML = `Estimated EMI (24 months): <strong>${formatINR(emi)}/mo</strong>`;
+      };
+      document.getElementById('btn-submit-loan-req').onclick = () => {
+        closeSheet();
+        showToast('Eligibility check submitted to partner lenders');
+      };
     });
-  });
 
-  document.getElementById('btn-trigger-collect-demo').addEventListener('click', triggerCollectRequestDemo);
-  document.getElementById('btn-test-collect-scam').addEventListener('click', triggerCollectRequestDemo);
-
-  document.getElementById('btn-step2-continue').addEventListener('click', () => setSendStep(3));
-  document.getElementById('btn-step2-change').addEventListener('click', () => setSendStep(1));
-
-  // Quick amount chips
-  document.getElementById('input-amount').addEventListener('input', (e) => {
-    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
-  });
-
-  document.querySelectorAll('.amt-chip[data-amt]').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      document.getElementById('input-amount').value = chip.dataset.amt;
-      document.getElementById('amount-error-msg').classList.add('hidden');
-    });
-  });
-
-  // Purpose pills
-  document.querySelectorAll('.purpose-pill').forEach((pill) => {
-    pill.addEventListener('click', () => {
-      document.querySelectorAll('.purpose-pill').forEach((p) => p.classList.remove('active'));
-      pill.classList.add('active');
-      document.getElementById('input-purpose').value = pill.dataset.purpose;
-    });
-  });
-
-  document.getElementById('btn-step3-continue').addEventListener('click', () => {
-    const amountVal = Number(document.getElementById('input-amount').value);
-    const errEl = document.getElementById('amount-error-msg');
-
-    if (!Number.isFinite(amountVal) || amountVal <= 0) {
-      errEl.textContent = t('invalidAmountError');
-      errEl.classList.remove('hidden');
-      return;
-    }
-    if (amountVal > state.balance) {
-      errEl.textContent = t('insufficientBalanceError');
-      errEl.classList.remove('hidden');
-      return;
-    }
-
-    errEl.classList.add('hidden');
-    ui.draftPayment.amount = amountVal;
-    ui.draftPayment.purpose = document.getElementById('input-purpose').value.trim() || 'UPI Payment';
-    setSendStep(4);
-  });
-
-  document.getElementById('btn-confirm-payment').addEventListener('click', handleConfirmPaymentClick);
-
-  // Scam Warning Modal Actions
-  document.getElementById('btn-scam-cancel').addEventListener('click', () => {
-    closeScamModal();
-    showToast(t('paymentCancelledToast'));
-    navigateTo('home');
-  });
-
-  document.getElementById('btn-scam-continue').addEventListener('click', () => {
-    const handler = ui.scamContinueHandler;
-    closeScamModal();
-    if (typeof handler === 'function') handler();
-  });
-
-  // Family Approval Cancel
-  document.getElementById('btn-family-cancel-flow').addEventListener('click', () => {
-    ui.pendingFamilyTxnId = null;
-    showToast(t('paymentCancelledToast'));
-    navigateTo('home');
-  });
-
-  // QR Simulation Buttons
-  document.getElementById('btn-sim-qr-safe').addEventListener('click', () => simulateQrScan('safe'));
-  document.getElementById('btn-sim-qr-unknown').addEventListener('click', () => simulateQrScan('unknown'));
-
-  // Request Money Copy UPI
-  document.getElementById('btn-copy-my-upi').addEventListener('click', () => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText('abhishek.verma@okaxis').catch(() => {});
-    }
-    showToast(t('upiCopiedToast'));
-  });
-
-  // History Search & Filters
-  document.getElementById('history-search-input').addEventListener('input', (e) => {
-    ui.historySearch = e.target.value;
-    renderHistory();
-  });
-
-  document.querySelectorAll('.filter-pill').forEach((pill) => {
-    pill.addEventListener('click', () => {
-      document.querySelectorAll('.filter-pill').forEach((p) => p.classList.remove('active'));
-      pill.classList.add('active');
-      ui.historyFilter = pill.dataset.filter;
-      renderHistory();
-    });
-  });
-
-  document.getElementById('btn-detail-back').addEventListener('click', () => {
-    navigateTo(ui.previousView === 'home' ? 'home' : 'history');
-  });
-
-  document.getElementById('btn-report-back').addEventListener('click', () => {
-    navigateTo('history');
-  });
-
-  // Profile Controls
-  document.querySelectorAll('[data-profile-lang]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.language = btn.dataset.profileLang;
+    // Flex Credit Card
+    document.getElementById('btn-join-waitlist').addEventListener('click', () => {
+      state.flexWaitlistJoined = !state.flexWaitlistJoined;
       saveState();
-      applyLanguage();
+      updateFlexWaitlistBtn();
+      showToast(state.flexWaitlistJoined ? 'You are on the Flex waitlist!' : 'Removed from waitlist');
     });
-  });
+    document.getElementById('btn-flex-details').addEventListener('click', () =>
+      showToast('Earn 1 star per ₹100 spent • Redeem as instant UPI cashback')
+    );
+    document.getElementById('btn-flex-welcome').addEventListener('click', () =>
+      showToast('Activate Flex card & make 3 payments to unlock ₹2,500 rewards')
+    );
 
-  els.toggleLargeTextCheckbox.addEventListener('change', (e) => {
-    state.largeText = e.target.checked;
-    saveState();
-    applyLargeTextPreference();
-  });
-
-  document.getElementById('btn-profile-edit-family').addEventListener('click', openFamilyModal);
-
-  document.getElementById('btn-revisit-welcome').addEventListener('click', () => {
-    showOnboarding();
-  });
-
-  document.getElementById('btn-reset-demo').addEventListener('click', () => {
-    const keepLang = state.language;
-    state = getDefaultState();
-    state.onboarded = true;
-    state.language = keepLang;
-    saveState();
-    applyLanguage();
-    applyLargeTextPreference();
-    showToast(t('demoResetToast'));
-    navigateTo('home');
-  });
-
-  // Family Guard Modal Form
-  document.getElementById('btn-close-family-modal').addEventListener('click', closeFamilyModal);
-  document.querySelectorAll('[data-thresh]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.getElementById('family-threshold-input').value = btn.dataset.thresh;
+    // Rewards / Referrals / Pocket Offer
+    document.getElementById('btn-voucher-tshirt').addEventListener('click', () => showToast('This reward voucher has expired'));
+    document.getElementById('btn-refer-now').addEventListener('click', () => showToast('Referral link copied: g.co/payinvite/darsh21'));
+    document.getElementById('btn-invite-new').addEventListener('click', () => showToast('Invite link copied — Earn ₹121 on friend’s 1st payment'));
+    document.getElementById('btn-welcome-back').addEventListener('click', () => showToast('Earn ₹21 when inactive friends pay via Google Pay'));
+    document.getElementById('btn-refer-rules').addEventListener('click', () => showToast('Max 100 referral rewards per financial year'));
+    document.getElementById('btn-refer-faq').addEventListener('click', () => showToast('Rewards arrive within 7 days of qualifying UPI payment'));
+    document.getElementById('btn-share-pocket-offer').addEventListener('click', () => showToast('Offer link copied to clipboard'));
+    document.getElementById('btn-opt-personalization').addEventListener('click', () => showToast('Personalization preferences updated'));
+    document.getElementById('link-supported-banks').addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast('SBI, HDFC, ICICI, Axis, PNB, Kotak & 15+ banks supported');
     });
-  });
 
-  document.getElementById('family-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    state.familyGuard = {
-      name: document.getElementById('family-name-input').value.trim(),
-      relation: document.getElementById('family-relation-input').value.trim(),
-      phone: document.getElementById('family-phone-input').value.trim(),
-      threshold: Math.max(500, Number(document.getElementById('family-threshold-input').value) || 5000),
-      approveUnusual: document.getElementById('family-unusual-toggle').checked
-    };
-    saveState();
-    closeFamilyModal();
-    renderHome();
-    renderProfile();
-    if (ui.currentView === 'family-details') renderFamilyDetails();
-    showToast(t('familySavedToast'));
-  });
-}
+    // Pocket Money Tabs & Receive
+    document.querySelectorAll('.pocket-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activePocketTab = btn.dataset.pocketTab;
+        renderPocketMoneyTab();
+      });
+    });
+    document.getElementById('btn-pocket-how').addEventListener('click', () => {
+      openSheet(`
+        <h3 class="sheet-title">How Pocket money works</h3>
+        <ul class="bullet-info-list" style="margin-bottom:16px;">
+          <li>A family member links your Google Pay via UPI Circle.</li>
+          <li>They set a monthly spending limit (e.g. ₹5,000).</li>
+          <li>You can scan &amp; pay merchants or friends directly without needing your own bank account.</li>
+        </ul>
+        <button type="button" class="btn-gpay-primary full-width" onclick="document.getElementById('sheet-backdrop').click()">Got it</button>
+      `);
+    });
+    document.getElementById('btn-pocket-help').addEventListener('click', () =>
+      document.getElementById('btn-pocket-how').click()
+    );
+    document.getElementById('btn-receive-pocket-money').addEventListener('click', () => openAction('your-qr'));
 
-function triggerCollectRequestDemo() {
-  const recipient = resolveRecipientByUpi('lucky.bonus@ybl');
-  startSendFlowWithRecipient(recipient, 4, {
-    amount: 1999,
-    purpose: 'Receive cashback ₹9,999',
-    isCollectRequest: true
-  });
-  handleConfirmPaymentClick();
-}
+    // Your QR share / download
+    document.getElementById('btn-share-qr').addEventListener('click', () => showToast(`Shared QR for ${state.user.upiId}`));
+    document.getElementById('btn-download-qr').addEventListener('click', () => showToast('QR code saved to device'));
 
-// Start the application once DOM is ready
-document.addEventListener('DOMContentLoaded', initApp);
+    // You tab Payment Methods header
+    document.getElementById('btn-you-payment-methods').addEventListener('click', () => openAction('add-bank-or-balance'));
+
+    // Settings rows
+    document.querySelectorAll('.settings-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        const key = row.dataset.setting;
+        if (key === 'your-info') {
+          openSheet(`
+            <h3 class="sheet-title">Your info</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;margin-top:8px;">
+              <div><small style="color:#5f6368;">Name</small><div>${state.user.name}</div></div>
+              <div><small style="color:#5f6368;">Mobile number</small><div>+91 ${state.user.phone}</div></div>
+              <div><small style="color:#5f6368;">Email</small><div>${state.user.email}</div></div>
+              <div><small style="color:#5f6368;">UPI ID</small><div>${state.user.upiId}</div></div>
+            </div>
+            <button type="button" class="btn-gpay-primary full-width mt-16" onclick="document.getElementById('sheet-backdrop').click()">Close</button>
+          `);
+        } else if (key === 'notifications') {
+          showToast('Payment alerts & offer emails enabled');
+        } else if (key === 'privacy') {
+          showToast('Screen lock & UPI data privacy active');
+        } else if (key === 'about') {
+          showToast('Google Pay India • Version 240.1');
+        } else if (key === 'help') {
+          openHelpSheet();
+        } else if (key === 'lock-app') {
+          state.appLocked = !state.appLocked;
+          saveState();
+          showToast(state.appLocked ? 'App lock enabled (Screen lock / PIN)' : 'App lock turned off');
+        } else if (key === 'sign-out') {
+          openSheet(`
+            <h3 class="sheet-title">Sign out or reset demo?</h3>
+            <p class="sheet-sub">This restores all balances, banks, and transactions to the initial state.</p>
+            <div style="display:flex;gap:10px;">
+              <button type="button" class="btn-gpay-outline" style="flex:1;" onclick="document.getElementById('sheet-backdrop').click()">Cancel</button>
+              <button type="button" class="btn-gpay-primary" style="flex:1;" id="btn-confirm-reset">Reset app</button>
+            </div>
+          `);
+          document.getElementById('btn-confirm-reset').onclick = () => {
+            localStorage.removeItem(STORAGE_KEY);
+            state = createDefaultState();
+            peopleExpanded = false;
+            closeSheet();
+            switchTab('home');
+            showToast('App reset to initial state');
+          };
+        }
+      });
+    });
+  }
+
+  // Boot
+  renderAllTabs();
+  initEvents();
+})();
