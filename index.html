@@ -14,9 +14,131 @@
     <div class="app-frame" id="app-frame">
 
       <!-- =========================================================
-           MAIN TABBED SHELL (HOME / MONEY / YOU)
+           INTRO, OTP & BANK KYC ONBOARDING WIZARD
            ========================================================= -->
-      <div class="main-shell" id="main-shell">
+      <section class="login-screen" id="screen-login" aria-label="Kawach Pay Onboarding">
+        <!-- STEP 1: INTRO & LANGUAGE SELECTION -->
+        <div class="onboard-step" id="onboard-step-intro">
+          <div class="login-top">
+            <div class="login-logo-wrap" aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="54" stroke="rgba(223, 194, 135, 0.22)" stroke-width="1" fill="rgba(223, 194, 135, 0.06)"/>
+                <path d="M60 14L23 28.5V57.5C23 82.8 39 105.7 60 112.5C81 105.7 97 82.8 97 57.5V28.5L60 14Z" fill="url(#loginShieldGrad)" stroke="#DFC287" stroke-width="2"/>
+                <path d="M47 47H73M47 55.5H69.5M53 47C59.5 47 64 50.8 64 56.5C64 62.2 59.5 66 53 66H47L66 84" stroke="#EFE0B9" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <defs>
+                  <linearGradient id="loginShieldGrad" x1="23" y1="14" x2="97" y2="112.5" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#26221A"/>
+                    <stop offset="1" stop-color="#111013"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <h1 class="login-brand">Kawach <span>Pay</span></h1>
+            <p class="login-tagline" data-i18n="loginTagline">Scam-proof UPI payments for everyone</p>
+            <div class="intro-trust-pills">
+              <span class="intro-trust-pill">Scam Alerts</span>
+              <span class="intro-trust-pill">Bank + GPS Check</span>
+              <span class="intro-trust-pill">Family Guard</span>
+            </div>
+          </div>
+
+          <div class="login-card">
+            <span class="login-section-label" data-i18n="chooseLangLogin">Choose Language / भाषा चुनें / ભાષા પસંદ કરો</span>
+            <div class="lang-quick-row login-lang-row">
+              <button type="button" class="lang-pill-chip active" data-login-lang="English">English</button>
+              <button type="button" class="lang-pill-chip" data-login-lang="हिन्दी">हिन्दी</button>
+              <button type="button" class="lang-pill-chip" data-login-lang="ગુજરાતી">ગુજરાતી</button>
+            </div>
+            <button type="button" class="btn-gpay-primary full-width" id="btn-onboard-start" data-i18n="getStartedBtn">Get Started</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: MOBILE NUMBER & OTP VERIFICATION -->
+        <div class="onboard-step hidden" id="onboard-step-mobile">
+          <div class="onboard-nav-row">
+            <button type="button" class="icon-btn" id="btn-onboard-back-intro" aria-label="Back">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <span class="onboard-step-badge">Step 1 of 2</span>
+          </div>
+
+          <div class="login-card">
+            <h2 class="onboard-card-title" data-i18n="enterMobileTitle">Verify mobile number</h2>
+            <p class="onboard-card-sub" data-i18n="enterMobileSub">Create your Kawach UPI account using your bank-linked mobile number.</p>
+
+            <div class="gpay-form">
+              <div class="gpay-field">
+                <label for="onboard-phone-input" data-i18n="loginPhoneLabel">Mobile Number (+91)</label>
+                <input type="tel" id="onboard-phone-input" value="9876543210" maxlength="10" inputmode="numeric" placeholder="Enter 10-digit mobile number" />
+              </div>
+
+              <div class="hidden" id="onboard-otp-panel">
+                <div class="gpay-field">
+                  <label for="onboard-otp-input" data-i18n="enterOtpLabel">Enter 4-Digit OTP (Demo: 1234)</label>
+                  <input type="tel" id="onboard-otp-input" maxlength="4" inputmode="numeric" placeholder="• • • •" class="otp-code-input" />
+                </div>
+                <p class="otp-hint-text" id="onboard-otp-sent-msg">OTP sent via SMS</p>
+              </div>
+
+              <p class="form-error hidden" id="onboard-mobile-error"></p>
+              <button type="button" class="btn-gpay-primary full-width" id="btn-onboard-send-otp" data-i18n="sendOtpBtn">Send OTP</button>
+              <button type="button" class="btn-gpay-primary full-width hidden" id="btn-onboard-verify-otp" data-i18n="verifyCreateBtn">Verify OTP &amp; Create Account</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: ADD BANK -> FETCH BANK SERVER & GPS DATA -> T&C CONSENT -->
+        <div class="onboard-step hidden" id="onboard-step-bank">
+          <div class="onboard-nav-row">
+            <button type="button" class="icon-btn" id="btn-onboard-back-mobile" aria-label="Back">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <span class="onboard-step-badge">Step 2 of 2</span>
+          </div>
+
+          <!-- 3A: Select Bank to Fetch Data -->
+          <div class="login-card" id="onboard-bank-select">
+            <h2 class="onboard-card-title" data-i18n="addBankTitle">Add your bank account</h2>
+            <p class="onboard-card-sub" id="onboard-bank-phone-sub">Select your bank to fetch KYC details from the bank server.</p>
+            <div class="onboard-bank-list" id="onboard-bank-list"></div>
+          </div>
+
+          <!-- 3B: Fetching Spinner -->
+          <div class="login-card hidden" id="onboard-bank-loading">
+            <div class="onboard-loading-box">
+              <div class="gold-spinner" aria-hidden="true"></div>
+              <strong id="onboard-loading-title">Connecting to bank server...</strong>
+              <small id="onboard-loading-sub">Fetching account name, IFSC &amp; requesting GPS location permission</small>
+            </div>
+          </div>
+
+          <!-- 3C: Bank Server + GPS Details & Terms Consent -->
+          <div class="login-card hidden" id="onboard-bank-kyc">
+            <h2 class="onboard-card-title" data-i18n="consentTitle">Verify details &amp; accept terms</h2>
+            <p class="onboard-card-sub" data-i18n="consentSub">Details fetched from your bank server &amp; live GPS</p>
+
+            <div class="kyc-server-card" id="onboard-kyc-summary"></div>
+
+            <div class="gps-server-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Frequent GPS city auto-syncs with Kawach Server so senders can verify receiver branch vs live location to spot scams.</span>
+            </div>
+
+            <label class="terms-consent-row" for="onboard-terms-check">
+              <input type="checkbox" id="onboard-terms-check" />
+              <span data-i18n="termsAgreeText">I grant permission and agree to Kawach Terms &amp; Conditions to link this bank account, IFSC &amp; frequent GPS location.</span>
+            </label>
+
+            <p class="form-error hidden" id="onboard-terms-error"></p>
+            <button type="button" class="btn-gpay-primary full-width" id="btn-onboard-agree-link" data-i18n="agreeLinkBtn">Agree &amp; Link Bank Account</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           MAIN TABBED SHELL (HOME / YOU)
+           ========================================================= -->
+      <div class="main-shell hidden" id="main-shell">
 
         <!-- ======================= TAB 1: HOME ======================= -->
         <section class="tab-view active" id="tab-home" aria-label="Home">
@@ -43,7 +165,7 @@
                 </svg>
                 <span class="notif-dot" id="alerts-unread-dot" aria-hidden="true"></span>
               </button>
-              <button type="button" class="profile-avatar-btn" id="btn-home-avatar" aria-label="Profile">D</button>
+              <button type="button" class="profile-avatar-btn user-initial-badge" id="btn-home-avatar" aria-label="Profile">A</button>
             </div>
           </header>
 
@@ -73,7 +195,7 @@
                 </svg>
               </div>
               <div class="hero-cta-bottom-center">
-                <button type="button" class="btn-gpay-primary" id="btn-hero-add-bank">Add bank account</button>
+                <button type="button" class="btn-gpay-primary" id="btn-hero-add-bank" data-i18n="addBankBtn">Add bank account</button>
               </div>
             </div>
 
@@ -88,7 +210,7 @@
                     <path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>
                   </svg>
                 </div>
-                <span>Scan any<br/>QR code</span>
+                <span data-i18n="scanAnyQr">Scan any<br/>QR code</span>
               </button>
 
               <button type="button" class="qa-item" data-action="pay-anyone">
@@ -99,7 +221,7 @@
                     <path d="M17.5 8h4M17.5 11h3.2M18.5 8c1.3 0 2.2.8 2.2 1.9 0 1.1-.9 1.9-2.2 1.9h-1l2.8 3.2"/>
                   </svg>
                 </div>
-                <span>Pay<br/>anyone</span>
+                <span data-i18n="payAnyone">Pay<br/>anyone</span>
               </button>
 
               <button type="button" class="qa-item" data-action="bank-transfer">
@@ -111,7 +233,7 @@
                     <path d="M7 20.5h10M15 19l2 1.5-2 1.5"/>
                   </svg>
                 </div>
-                <span>Bank<br/>transfer</span>
+                <span data-i18n="bankTransfer">Bank<br/>transfer</span>
               </button>
 
               <button type="button" class="qa-item" data-action="mobile-recharge">
@@ -122,7 +244,7 @@
                     <line x1="10.5" y1="19" x2="13.5" y2="19"/>
                   </svg>
                 </div>
-                <span>Mobile<br/>recharge</span>
+                <span data-i18n="mobileRecharge">Mobile<br/>recharge</span>
               </button>
             </div>
 
@@ -137,7 +259,7 @@
                   </svg>
                 </span>
                 <span class="status-pill-copy">
-                  <strong>Bank balance</strong>
+                  <strong data-i18n="bankBalance">Bank balance</strong>
                   <small id="home-balance-subtext">Check</small>
                 </span>
               </button>
@@ -154,7 +276,7 @@
                   </svg>
                 </span>
                 <span class="status-pill-copy">
-                  <strong>Rewards</strong>
+                  <strong data-i18n="rewardsLabel">Rewards</strong>
                   <small id="home-rewards-subtext">₹0</small>
                 </span>
               </button>
@@ -168,7 +290,7 @@
                   </svg>
                 </span>
                 <div class="txn-rect-main">
-                  <strong>Transaction history</strong>
+                  <strong data-i18n="txnHistory">Transaction history</strong>
                   <small id="home-txn-latest">Latest: GSRTC • ₹412</small>
                 </div>
               </button>
@@ -178,11 +300,11 @@
             <section class="home-section">
               <div class="section-head-row">
                 <div>
-                  <h2 class="section-heading">Bills &amp; recharges</h2>
-                  <p class="section-subheading">Quick utility &amp; card payments</p>
+                  <h2 class="section-heading" data-i18n="billsTitle">Bills &amp; recharges</h2>
+                  <p class="section-subheading" data-i18n="billsSub">Quick utility &amp; card payments</p>
                 </div>
                 <button type="button" class="link-chevron-btn" data-action="manage-bills">
-                  Manage
+                  <span data-i18n="manageLink">Manage</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                 </button>
               </div>
@@ -217,13 +339,13 @@
             <!-- Frequent Shortcuts -->
             <section class="home-section">
               <div class="home-shortcuts-row">
-                <button type="button" class="glass-shortcut-card" data-action="pocket-money">
+                <button type="button" class="glass-shortcut-card" data-action="family-guard">
                   <span class="status-pill-icon status-pill-green">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#6DD58C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#6DD58C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                   </span>
                   <span class="shortcut-copy">
-                    <strong>Pocket money</strong>
-                    <small>UPI Circle</small>
+                    <strong data-i18n="familyGuardBtn">Family Guard</strong>
+                    <small id="home-fg-subtext">Above ₹5,000</small>
                   </span>
                 </button>
                 <button type="button" class="glass-shortcut-card" data-action="your-qr">
@@ -231,22 +353,26 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>
                   </span>
                   <span class="shortcut-copy">
-                    <strong>Your QR code</strong>
-                    <small>Receive money</small>
+                    <strong data-i18n="yourQr">Your QR code</strong>
+                    <small data-i18n="receiveMoney">Receive money</small>
                   </span>
                 </button>
               </div>
             </section>
 
             <!-- Trusted Persons (Bottom of Home Page) -->
-            <section class="home-section">
-              <h2 class="section-heading">Trusted persons</h2>
+            <section class="home-section home-trusted-section">
+              <div class="section-head-row">
+                <h2 class="section-heading" data-i18n="trustedPersons">Trusted persons</h2>
+                <button type="button" class="link-chevron-btn" data-action="family-guard">
+                  <span data-i18n="familyGuardBtn">Family Guard</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
               <div class="people-grid" id="home-people-grid">
                 <!-- Populated dynamically by script.js -->
               </div>
             </section>
-
-            <div class="bottom-nav-spacer"></div>
           </div>
         </section>
 
@@ -257,13 +383,13 @@
               <h1>Money</h1>
               <div class="money-header-art" aria-hidden="true">
                 <svg viewBox="0 0 120 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <rect x="30" y="16" width="22" height="44" rx="2" fill="#D2E3FC"/>
-                  <rect x="56" y="8" width="26" height="52" rx="2" fill="#E8F0FE"/>
-                  <rect x="86" y="24" width="20" height="36" rx="2" fill="#D2E3FC"/>
-                  <circle cx="96" cy="48" r="10" fill="#81C995"/>
-                  <circle cx="48" cy="36" r="5" fill="#F2994A"/>
-                  <path d="M42 44C42 41 45 40 48 40C51 40 54 41 54 44V54H42V44Z" fill="#FBBC04"/>
-                  <path d="M44 54L41 64M52 54L55 64" stroke="#1A73E8" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="30" y="16" width="22" height="44" rx="2" fill="#25221A"/>
+                  <rect x="56" y="8" width="26" height="52" rx="2" fill="#2D281E"/>
+                  <rect x="86" y="24" width="20" height="36" rx="2" fill="#25221A"/>
+                  <circle cx="96" cy="48" r="10" fill="#2F3B2E" stroke="#6DD58C" stroke-width="1.5"/>
+                  <circle cx="48" cy="36" r="5" fill="#DFC287"/>
+                  <path d="M42 44C42 41 45 40 48 40C51 40 54 41 54 44V54H42V44Z" fill="#C49B52"/>
+                  <path d="M44 54L41 64M52 54L55 64" stroke="#DFC287" stroke-width="3" stroke-linecap="round"/>
                 </svg>
               </div>
             </div>
@@ -336,11 +462,11 @@
           <div class="tab-scroll">
             <div class="you-banner">
               <div class="you-banner-info">
-                <h1 id="you-user-name">DARSH VAISHNAV</h1>
-                <p id="you-user-phone">9316491565</p>
+                <h1 id="you-user-name">AARAV SHARMA</h1>
+                <p id="you-user-phone">9876543210</p>
               </div>
               <button type="button" class="you-avatar-wrap" data-action="your-qr" aria-label="Show your QR code">
-                <span class="you-avatar-circle">D</span>
+                <span class="you-avatar-circle user-initial-badge">A</span>
                 <span class="you-qr-badge">
                   <svg viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>
                 </span>
@@ -369,16 +495,16 @@
               </button>
             </div>
 
-            <!-- Set Up Payment Methods 1/3 Card -->
+            <!-- Set Up Payment Methods 0/2 Card -->
             <div class="you-setup-card">
               <button type="button" class="you-setup-head" id="btn-you-payment-methods">
-                <span id="you-methods-count">Set up payment methods 1/3</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                <span id="you-methods-count">Set up payment methods 0/2</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
               </button>
-              <div class="you-methods-grid">
+              <div class="you-methods-grid you-methods-grid-2">
                 <button type="button" class="you-method-item" data-action="add-bank-or-balance">
                   <span class="method-circle">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.9"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 19h14"/><path d="M7 10v6M12 10v6M17 10v6"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.9"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 19h14"/><path d="M7 10v6M12 10v6M17 10v6"/></svg>
                     <span class="method-plus" id="bank-method-badge">+</span>
                   </span>
                   <strong>Send money</strong>
@@ -387,19 +513,11 @@
 
                 <button type="button" class="you-method-item" data-action="rupay-upi">
                   <span class="method-circle">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="1.9"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.9"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>
                     <span class="method-plus">+</span>
                   </span>
                   <strong>RuPay credit card</strong>
                   <small>Pay with UPI</small>
-                </button>
-
-                <button type="button" class="you-method-item" data-action="pocket-money">
-                  <span class="method-circle method-circle-ring">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#146C2E" stroke-width="1.9"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>
-                  </span>
-                  <strong>Pocket money</strong>
-                  <small id="you-pocket-balance">Balance: ₹202</small>
                 </button>
               </div>
             </div>
@@ -427,13 +545,13 @@
                 </span>
               </button>
 
-              <button type="button" class="you-menu-row" data-action="pocket-money">
+              <button type="button" class="you-menu-row" data-action="family-guard">
                 <span class="you-menu-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="1.8"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                 </span>
                 <span class="you-menu-copy">
-                  <strong>Set up pocket money</strong>
-                  <small>Help your family pay without a bank account</small>
+                  <strong data-i18n="familyGuardTitle">Trusted family approval</strong>
+                  <small id="you-family-guard-sub">Active • Approvals above ₹5,000</small>
                 </span>
               </button>
 
@@ -485,27 +603,29 @@
             <span class="nav-pill">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
             </span>
-            <span class="nav-label">Home</span>
+            <span class="nav-label" data-i18n="navHome">Home</span>
           </button>
 
           <div class="nav-center-slot">
             <button type="button" class="nav-scan-circle-btn" id="btn-center-scan-qr" data-action="scan-qr" aria-label="Scan QR">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="4" width="5.5" height="5.5" rx="1"/>
-                <rect x="14.5" y="4" width="5.5" height="5.5" rx="1"/>
-                <rect x="4" y="14.5" width="5.5" height="5.5" rx="1"/>
-                <path d="M14.5 14.5h2v2h-2zM18 14.5h2v2h-2zM14.5 18h2v2h-2zM18 18h2v2h-2z"/>
-                <line x1="2.5" y1="12" x2="21.5" y2="12" stroke-width="2"/>
+                <path d="M3.5 8.5V5.5a2 2 0 0 1 2-2h3"/>
+                <path d="M15.5 3.5h3a2 2 0 0 1 2 2v3"/>
+                <path d="M20.5 15.5v3a2 2 0 0 1-2 2h-3"/>
+                <path d="M8.5 20.5h-3a2 2 0 0 1-2-2v-3"/>
+                <rect x="7" y="7" width="4" height="4" rx="0.8"/>
+                <rect x="13" y="7" width="4" height="4" rx="0.8"/>
+                <rect x="7" y="13" width="4" height="4" rx="0.8"/>
+                <circle cx="15" cy="15" r="1.6" fill="currentColor" stroke="none"/>
               </svg>
             </button>
-            <span class="nav-label nav-scan-label">Scan QR</span>
           </div>
 
           <button type="button" class="nav-tab" data-tab="you">
             <span class="nav-pill">
-              <span class="nav-avatar">D</span>
+              <span class="nav-avatar user-initial-badge">A</span>
             </span>
-            <span class="nav-label">You</span>
+            <span class="nav-label" data-i18n="navYou">You</span>
           </button>
         </nav>
 
@@ -544,6 +664,7 @@
           </div>
 
           <div class="scanner-viewport">
+            <video id="qr-camera-video" class="scanner-video hidden" autoplay playsinline muted></video>
             <div class="scanner-camera-bg" id="scanner-camera-bg">
               <div class="scanner-desk-blur"></div>
             </div>
@@ -555,6 +676,11 @@
               <span class="corner br"></span>
               <div class="scanner-laser"></div>
             </div>
+
+            <button type="button" class="camera-perm-pill hidden" id="btn-enable-camera">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span id="camera-perm-label">Allow camera access</span>
+            </button>
 
             <button type="button" class="upload-gallery-pill" id="btn-upload-qr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
@@ -577,7 +703,7 @@
             </div>
             <div class="scanner-demo-row">
               <button type="button" class="mini-scan-chip" data-sim-qr="merchant">Demo: Pay GSRTC ₹412</button>
-              <button type="button" class="mini-scan-chip" data-sim-qr="person">Demo: Pay Chitt</button>
+              <button type="button" class="mini-scan-chip" data-sim-qr="scam">Demo: QR Scam Alert</button>
             </div>
           </div>
         </section>
@@ -597,6 +723,14 @@
             </button>
           </header>
           <div class="sub-scroll">
+            <div class="scam-demo-strip">
+              <span class="scam-demo-label">Kawach safety tests:</span>
+              <div class="scam-demo-chips">
+                <button type="button" class="mini-scan-chip" data-test-upi="unknown.seller99@ybl">Unknown UPI</button>
+                <button type="button" class="mini-scan-chip chip-warn" data-test-upi="kyc.reward@ybl">Suspicious ID</button>
+                <button type="button" class="mini-scan-chip chip-warn" id="btn-demo-collect-req">Collect Request</button>
+              </div>
+            </div>
             <div id="pay-anyone-upi-banner" class="hidden"></div>
             <div class="list-section-label">People &amp; businesses</div>
             <div id="pay-anyone-list" class="contact-list-vertical"></div>
@@ -668,8 +802,8 @@
 
             <div class="list-section-label mt-16">Suggested for you</div>
             <button type="button" class="operator-row" id="btn-recharge-self">
-              <span class="avatar-circle purple">D</span>
-              <span class="operator-name">DARSH VAI...</span>
+              <span class="avatar-circle purple user-initial-badge">A</span>
+              <span class="operator-name" id="recharge-self-name">AARAV SHA...</span>
             </button>
 
             <div class="list-section-label mt-16">Mobile operators</div>
@@ -729,6 +863,10 @@
                 <small id="chat-header-phone" class="hidden"></small>
               </div>
             </div>
+            <button type="button" class="chat-kyc-chip" id="btn-chat-kyc-info" aria-label="Receiver Bank and GPS details">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Bank &amp; GPS</span>
+            </button>
             <button type="button" class="icon-btn" data-menu="chat" aria-label="More options">
               <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
             </button>
@@ -762,7 +900,7 @@
           <div class="sub-scroll padded-scroll">
             <div class="checklist-empty-box" id="checklist-empty-box">
               <div class="checklist-art" aria-hidden="true">
-                <svg viewBox="0 0 120 72" fill="none"><rect x="34" y="8" width="52" height="56" rx="8" fill="#E8F0FE"/><rect x="44" y="20" width="32" height="6" rx="3" fill="#AECBFA"/><rect x="44" y="32" width="24" height="6" rx="3" fill="#AECBFA"/><rect x="44" y="44" width="28" height="6" rx="3" fill="#D2E3FC"/><circle cx="80" cy="48" r="10" fill="#FBBC04"/><path d="M76 48l3 3 5-5" stroke="#FFF" stroke-width="2" stroke-linecap="round"/></svg>
+                <svg viewBox="0 0 120 72" fill="none"><rect x="34" y="8" width="52" height="56" rx="8" fill="#1F1D17" stroke="rgba(223,194,135,0.35)" stroke-width="1.5"/><rect x="44" y="20" width="32" height="6" rx="3" fill="#463E2E"/><rect x="44" y="32" width="24" height="6" rx="3" fill="#463E2E"/><rect x="44" y="44" width="28" height="6" rx="3" fill="#352F23"/><circle cx="80" cy="48" r="10" fill="#DFC287"/><path d="M76 48l3 3 5-5" stroke="#0E0E10" stroke-width="2" stroke-linecap="round"/></svg>
               </div>
               <h3>Your check-list is empty</h3>
               <p>Keep track of all your payments in one place</p>
@@ -871,7 +1009,7 @@
               </div>
               <div class="gplay-banner-row">
                 <div class="gplay-logo-box">
-                  <svg viewBox="0 0 36 36" fill="none"><polygon points="6,4 31,18 6,32" fill="#4285F4"/><polygon points="6,4 22,18 6,18" fill="#34A853"/><polygon points="6,18 22,18 6,32" fill="#EA4335"/><polygon points="22,18 31,18 22,23" fill="#FBBC04"/></svg>
+                  <svg viewBox="0 0 36 36" fill="none"><polygon points="6,4 31,18 6,32" fill="#C49B52"/><polygon points="6,4 22,18 6,18" fill="#DFC287"/><polygon points="6,18 22,18 6,32" fill="#8C6A2E"/><polygon points="22,18 31,18 22,23" fill="#EFE0B9"/></svg>
                 </div>
                 <h2>Google Play<br/>recharge code</h2>
               </div>
@@ -883,10 +1021,10 @@
                 <button type="button" class="text-btn-blue" id="btn-gplay-add-acct">Add new</button>
               </div>
               <div class="gplay-account-card">
-                <span class="avatar-circle purple">D</span>
+                <span class="avatar-circle purple user-initial-badge">A</span>
                 <div class="gplay-acct-copy">
-                  <strong id="gplay-email-display">davaishnav2008@gmail.com</strong>
-                  <small id="gplay-email-sub">davaishnav2008@gmail.com</small>
+                  <strong id="gplay-email-display">aarav.sharma@gmail.com</strong>
+                  <small id="gplay-email-sub">aarav.sharma@gmail.com</small>
                 </div>
                 <button type="button" class="icon-btn-sm" id="btn-gplay-edit-acct" aria-label="Edit email">
                   <svg viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -930,15 +1068,15 @@
           <div class="sub-scroll cibil-scroll">
             <div class="cibil-hero-art" aria-hidden="true">
               <svg viewBox="0 0 360 130" fill="none">
-                <rect x="24" y="45" width="38" height="80" fill="#EEF2F6"/>
-                <rect x="70" y="24" width="44" height="101" fill="#E8EEF5"/>
-                <rect x="245" y="34" width="42" height="91" fill="#EEF2F6"/>
-                <rect x="295" y="54" width="36" height="71" fill="#E8EEF5"/>
-                <path d="M128 110 A 52 52 0 0 1 154 65" stroke="#EA4335" stroke-width="10" stroke-linecap="round"/>
-                <path d="M158 62 A 52 52 0 0 1 202 62" stroke="#FBBC04" stroke-width="10" stroke-linecap="round"/>
-                <path d="M206 65 A 52 52 0 0 1 232 110" stroke="#34A853" stroke-width="10" stroke-linecap="round"/>
-                <path d="M180 110 L205 74" stroke="#1F1F1F" stroke-width="4" stroke-linecap="round"/>
-                <circle cx="180" cy="110" r="7" fill="#1F1F1F"/>
+                <rect x="24" y="45" width="38" height="80" fill="#1C1A16"/>
+                <rect x="70" y="24" width="44" height="101" fill="#23201A"/>
+                <rect x="245" y="34" width="42" height="91" fill="#1C1A16"/>
+                <rect x="295" y="54" width="36" height="71" fill="#23201A"/>
+                <path d="M128 110 A 52 52 0 0 1 154 65" stroke="#7A6234" stroke-width="10" stroke-linecap="round"/>
+                <path d="M158 62 A 52 52 0 0 1 202 62" stroke="#C49B52" stroke-width="10" stroke-linecap="round"/>
+                <path d="M206 65 A 52 52 0 0 1 232 110" stroke="#EFE0B9" stroke-width="10" stroke-linecap="round"/>
+                <path d="M180 110 L205 74" stroke="#DFC287" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="180" cy="110" r="7" fill="#DFC287"/>
               </svg>
             </div>
             <div class="padded-scroll" id="cibil-content-area">
@@ -977,12 +1115,12 @@
             <div class="loan-hero-banner">
               <div class="loan-banner-art" aria-hidden="true">
                 <svg viewBox="0 0 320 130" fill="none">
-                  <rect x="130" y="16" width="60" height="96" rx="10" fill="#1A73E8"/>
-                  <rect x="136" y="24" width="48" height="80" rx="5" fill="#E8F0FE"/>
-                  <rect x="148" y="54" width="38" height="24" rx="4" fill="#34A853"/>
-                  <circle cx="167" cy="66" r="6" fill="#81C995"/>
-                  <circle cx="70" cy="70" r="24" fill="#D2E3FC" opacity="0.7"/>
-                  <circle cx="252" cy="70" r="24" fill="#FCE8E6" opacity="0.7"/>
+                  <rect x="130" y="16" width="60" height="96" rx="10" fill="#2A2419" stroke="#DFC287" stroke-width="1.5"/>
+                  <rect x="136" y="24" width="48" height="80" rx="5" fill="#151418"/>
+                  <rect x="148" y="54" width="38" height="24" rx="4" fill="#C49B52"/>
+                  <circle cx="167" cy="66" r="6" fill="#EFE0B9"/>
+                  <circle cx="70" cy="70" r="24" fill="rgba(223,194,135,0.14)"/>
+                  <circle cx="252" cy="70" r="24" fill="rgba(223,194,135,0.1)"/>
                 </svg>
               </div>
             </div>
@@ -1045,10 +1183,10 @@
                 </div>
                 <span class="flex-nfc">)))</span>
                 <div class="flex-colorbar">
-                  <span style="background:#4285F4"></span>
-                  <span style="background:#EA4335"></span>
-                  <span style="background:#FBBC04"></span>
-                  <span style="background:#34A853"></span>
+                  <span style="background:#7A6234"></span>
+                  <span style="background:#A68443"></span>
+                  <span style="background:#DFC287"></span>
+                  <span style="background:#EFE0B9"></span>
                 </div>
               </div>
             </div>
@@ -1208,15 +1346,6 @@
                   </span>
                   <svg class="chevron-right" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
                 </button>
-                <button type="button" class="offer-list-row" data-action="pocket-offer">
-                  <span class="offer-logo pocket-ico">💛</span>
-                  <span class="offer-copy">
-                    <small>Pocket money</small>
-                    <strong>Earn flat ₹11 cashback</strong>
-                    <p>On your family member's 1st transaction (min ₹100) with mo...</p>
-                  </span>
-                  <svg class="chevron-right" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-                </button>
                 <button type="button" class="offer-list-row" data-action="referrals">
                   <span class="offer-logo gpay-g">G</span>
                   <span class="offer-copy">
@@ -1286,104 +1415,7 @@
           </div>
         </section>
 
-        <!-- 17. POCKET MONEY OFFER DETAIL SCREEN -->
-        <section class="subscreen" id="sub-pocket-offer" aria-label="Pocket money offer">
-          <header class="sub-header pocket-offer-top">
-            <button type="button" class="icon-btn" data-close-subscreen aria-label="Back">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-            </button>
-            <div class="spacer"></div>
-            <button type="button" class="icon-btn" id="btn-share-pocket-offer" aria-label="Share">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-            </button>
-            <button type="button" class="icon-btn" data-menu="pocket-offer" aria-label="More options">
-              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
-            </button>
-          </header>
-          <div class="sub-scroll">
-            <div class="pocket-offer-hero">
-              <div class="pocket-heart-circle">💛</div>
-            </div>
-            <div class="padded-scroll">
-              <div class="pocket-badge-row">
-                <span class="pocket-mini-ico">💛</span>
-                <span>Pocket money</span>
-              </div>
-              <h2 class="offer-detail-title">Earn flat ₹11 cashback</h2>
-              <p class="offer-detail-sub">On your family member's 1st transaction (min ₹100) with monthly Pocket Money</p>
-              <p class="offer-expiry">⏳ Expires 31 Dec 2026</p>
-
-              <div class="personalization-box">
-                <span>ℹ️</span>
-                <div>
-                  <strong>Get more relevant offers</strong>
-                  <button type="button" class="text-btn-blue" id="btn-opt-personalization">Opt in to personalization</button>
-                </div>
-              </div>
-
-              <h3 class="sub-section-title mt-20">Details</h3>
-              <ul class="bullet-info-list">
-                <li>The person setting up Pocket Money and their family member should be on Google Pay</li>
-                <li>Your family member should use Pocket Money to make their first transaction of minimum amount ₹100 during the offer period</li>
-                <li>Applicable only on pocket money set up with a monthly limit</li>
-                <li>Offer is applicable across all states in India</li>
-                <li>Users can earn a maximum of 1 reward during the offer period</li>
-                <li>Refer to <a href="#" id="link-supported-banks">list of supported banks</a> for Pocket Money to check your bank's eligibility</li>
-              </ul>
-
-              <h3 class="sub-section-title mt-20">Terms &amp; conditions</h3>
-              <ul class="bullet-info-list">
-                <li>Scratch cards you receive will expire after 45 days if not scratched.</li>
-                <li>Any cashback you earn will be added to your UPI-enabled bank account linked to Google Pay. Your cashback will expire after 45 days if you do not have an account linked.</li>
-              </ul>
-              <div style="height: 80px;"></div>
-            </div>
-          </div>
-          <div class="sticky-bottom-cta">
-            <button type="button" class="btn-gpay-primary full-width" data-action="pocket-money">Set up Pocket Money</button>
-          </div>
-        </section>
-
-        <!-- 18. POCKET MONEY (UPI CIRCLE) SCREEN -->
-        <section class="subscreen" id="sub-pocket-money" aria-label="Pocket money">
-          <header class="sub-header pocket-header-bg">
-            <button type="button" class="icon-btn" data-close-subscreen aria-label="Back">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-            </button>
-            <div class="spacer"></div>
-            <button type="button" class="icon-btn" id="btn-pocket-help" aria-label="Help">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.5"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            </button>
-            <button type="button" class="icon-btn" data-menu="pocket" aria-label="More options">
-              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
-            </button>
-          </header>
-          <div class="sub-scroll">
-            <div class="pocket-hero-banner">
-              <div class="pocket-hero-copy">
-                <h2>Pocket money</h2>
-                <p>Pay for friends, family, and other people you trust</p>
-                <button type="button" class="how-it-works-pill" id="btn-pocket-how">How it works</button>
-              </div>
-              <div class="pocket-hero-art" aria-hidden="true">👨‍👩‍👧</div>
-            </div>
-
-            <div class="pocket-tabs">
-              <button type="button" class="pocket-tab-btn" data-pocket-tab="you-pay">You pay for</button>
-              <button type="button" class="pocket-tab-btn active" data-pocket-tab="paying-you">Paying for you</button>
-            </div>
-
-            <div class="padded-scroll" id="pocket-tab-content">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
-          <div class="sticky-bottom-cta pocket-footer-cta">
-            <button type="button" class="btn-gpay-primary full-width" id="btn-receive-pocket-money">Receive pocket money</button>
-            <div class="upi-circle-wordmark">UPI <span>CIRCLE</span></div>
-          </div>
-        </section>
-
-        <!-- 19. YOUR QR CODE SCREEN -->
+        <!-- 17. YOUR QR CODE SCREEN -->
         <section class="subscreen" id="sub-your-qr" aria-label="Your QR code">
           <header class="sub-header">
             <button type="button" class="icon-btn" data-close-subscreen aria-label="Back">
@@ -1400,8 +1432,8 @@
           <div class="sub-scroll padded-scroll your-qr-center">
             <div class="qr-card-box">
               <div class="qr-owner-row">
-                <span class="avatar-circle purple">D</span>
-                <strong>DARSH VAISHNAV</strong>
+                <span class="avatar-circle purple user-initial-badge">A</span>
+                <strong id="qr-user-name">AARAV SHARMA</strong>
               </div>
               <div class="qr-svg-wrap" id="user-qr-svg">
                 <!-- Crisp SVG QR pattern -->
@@ -1416,13 +1448,13 @@
                   <rect x="28" y="152" width="20" height="20" rx="2" fill="#1F1F1F"/>
                   <!-- Data modules -->
                   <path d="M74 16h10v10H74zm20 0h10v20H94zm20 10h12v10h-12zM74 36h10v12H74zm30 12h12v12h-12zM16 74h12v12H16zm24 0h20v10H40zm34 0h12v12H74zm64 0h12v12h-12zm24 0h22v10h-22zM16 96h22v10H16zm36 0h10v20H52zm94 0h14v12h-14zm26 0h12v22h-12zM26 116h14v10H26zm110 10h12v12h-12zm-62 12h12v12H74zm24 0h20v12H98zm40 12h12v12h-12zm26 0h20v14h-20zM74 160h12v24H74zm24 10h22v14H98zm40 14h24v10h-24z" fill="#1F1F1F"/>
-                  <!-- Center GPay Badge -->
-                  <circle cx="100" cy="100" r="18" fill="#FFFFFF"/>
-                  <circle cx="100" cy="100" r="14" fill="#0B57D0"/>
-                  <text x="100" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#FFF">G</text>
+                  <!-- Center Kawach/GPay Badge -->
+                  <circle cx="100" cy="100" r="18" fill="#F5EFE0"/>
+                  <circle cx="100" cy="100" r="14" fill="#17161B" stroke="#DFC287" stroke-width="1.5"/>
+                  <text x="100" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#DFC287">K</text>
                 </svg>
               </div>
-              <p class="qr-upi-text">UPI ID: davaishnav2008@okicici</p>
+              <p class="qr-upi-text" id="qr-user-upi">UPI ID: aarav.sharma@okaxis</p>
             </div>
             <p class="qr-scan-hint">Scan to pay with any UPI app</p>
             <div class="qr-actions-row">
@@ -1479,6 +1511,122 @@
           </div>
         </section>
 
+      </div>
+
+      <!-- =========================================================
+           LEFT SIDEBAR DRAWER (FROM HAMBURGER)
+           ========================================================= -->
+      <div class="sidebar-backdrop hidden" id="sidebar-backdrop">
+        <aside class="kawach-sidebar" id="kawach-sidebar" aria-label="Navigation menu">
+          <div class="sidebar-header">
+            <span class="profile-avatar-btn user-initial-badge">A</span>
+            <div class="sidebar-user-meta">
+              <strong id="sidebar-user-name">AARAV SHARMA</strong>
+              <small id="sidebar-user-upi">aarav.sharma@okaxis</small>
+            </div>
+            <button type="button" class="icon-btn" id="btn-close-sidebar" aria-label="Close menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="sidebar-lang-wrap">
+            <span class="sidebar-section-label">Language</span>
+            <div class="lang-quick-row">
+              <button type="button" class="lang-pill-chip" data-pick-lang="English">English</button>
+              <button type="button" class="lang-pill-chip" data-pick-lang="हिन्दी">हिन्दी</button>
+              <button type="button" class="lang-pill-chip" data-pick-lang="ગુજરાતી">ગુજરાતી</button>
+            </div>
+          </div>
+
+          <nav class="sidebar-nav-list">
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="family-guard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span data-i18n="familyGuardTitle">Trusted family approval</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="scan-qr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
+              <span>Scan any QR code</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="transactions">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+              <span data-i18n="txnHistory">Transaction history</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="check-balance">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 19h14"/><path d="M7 10v6M12 10v6M17 10v6"/></svg>
+              <span data-i18n="checkBalBtn">Check balance</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="your-qr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>
+              <span data-i18n="yourQr">Your QR code</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Settings</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="get-help">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.5"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>Get help</span>
+            </button>
+          </nav>
+        </aside>
+      </div>
+
+      <!-- =========================================================
+           LEFT SIDEBAR DRAWER (FROM HAMBURGER)
+           ========================================================= -->
+      <div class="sidebar-backdrop hidden" id="sidebar-backdrop">
+        <aside class="kawach-sidebar" id="kawach-sidebar" aria-label="Navigation menu">
+          <div class="sidebar-header">
+            <span class="profile-avatar-btn user-initial-badge">A</span>
+            <div class="sidebar-user-meta">
+              <strong id="sidebar-user-name">AARAV SHARMA</strong>
+              <small id="sidebar-user-upi">aarav.sharma@okaxis</small>
+            </div>
+            <button type="button" class="icon-btn" id="btn-close-sidebar" aria-label="Close menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="sidebar-lang-wrap">
+            <span class="sidebar-section-label">Language</span>
+            <div class="lang-quick-row">
+              <button type="button" class="lang-pill-chip" data-pick-lang="English">English</button>
+              <button type="button" class="lang-pill-chip" data-pick-lang="हिन्दी">हिन्दी</button>
+              <button type="button" class="lang-pill-chip" data-pick-lang="ગુજરાતી">ગુજરાતી</button>
+            </div>
+          </div>
+
+          <nav class="sidebar-nav-list">
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="family-guard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span data-i18n="familyGuardTitle">Trusted family approval</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="scan-qr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
+              <span>Scan any QR code</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="transactions">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+              <span data-i18n="txnHistory">Transaction history</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="check-balance">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 19h14"/><path d="M7 10v6M12 10v6M17 10v6"/></svg>
+              <span data-i18n="checkBalBtn">Check balance</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="your-qr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>
+              <span data-i18n="yourQr">Your QR code</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Settings</span>
+            </button>
+            <button type="button" class="sidebar-nav-item" data-sidebar-nav="get-help">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.5"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>Get help</span>
+            </button>
+          </nav>
+        </aside>
       </div>
 
       <!-- =========================================================

@@ -1533,28 +1533,28 @@ button {
   top: 0; left: 0;
   border-right: 0; border-bottom: 0;
   border-top-left-radius: 20px;
-  border-color: #ea4335;
+  border-color: #dfc287;
 }
 
 .corner.tr {
   top: 0; right: 0;
   border-left: 0; border-bottom: 0;
   border-top-right-radius: 20px;
-  border-color: #fbbc04;
+  border-color: #f2dfb3;
 }
 
 .corner.bl {
   bottom: 0; left: 0;
   border-right: 0; border-top: 0;
   border-bottom-left-radius: 20px;
-  border-color: #4285f4;
+  border-color: #c49b52;
 }
 
 .corner.br {
   bottom: 0; right: 0;
   border-left: 0; border-top: 0;
   border-bottom-right-radius: 20px;
-  border-color: #34a853;
+  border-color: #dfc287;
 }
 
 .scanner-laser {
@@ -1562,8 +1562,41 @@ button {
   left: 16px;
   right: 16px;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #8ab4f8, transparent);
+  background: linear-gradient(90deg, transparent, #dfc287, transparent);
   animation: scanLine 2.4s ease-in-out infinite;
+}
+
+.scanner-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.camera-perm-pill {
+  position: relative;
+  z-index: 4;
+  margin-top: 14px;
+  background: rgba(223, 194, 135, 0.18);
+  color: #f5efe0;
+  border: 1px solid rgba(223, 194, 135, 0.45);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.camera-perm-pill svg {
+  width: 16px;
+  height: 16px;
+  stroke: #dfc287;
 }
 
 @keyframes scanLine {
@@ -3848,7 +3881,7 @@ html, body {
 
 .bottom-nav {
   background: #100f12;
-  border-top: 1px solid var(--gold-hairline);
+  border-top: none;
 }
 
 .nav-tab {
@@ -4021,44 +4054,836 @@ html, body {
 .nav-center-slot {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  padding-bottom: 4px;
+  justify-content: center;
 }
 
 .nav-scan-circle-btn {
   position: absolute;
-  top: -48px;
+  top: -36px;
   width: 86px;
   height: 86px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(235, 208, 152, 0.94) 0%, rgba(196, 155, 82, 0.9) 100%);
-  border: 2px solid rgba(255, 245, 218, 0.6);
-  color: #0e0e10;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.36);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 1px 0 rgba(255, 252, 240, 0.65), 0 10px 26px rgba(0, 0, 0, 0.65), 0 0 22px rgba(212, 180, 117, 0.28);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 10px 28px rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: transform 0.14s ease, background-color 0.15s ease;
 }
 
 .nav-scan-circle-btn:active {
   transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.22);
 }
 
 .nav-scan-circle-btn svg {
   width: 38px;
   height: 38px;
-  stroke: #0e0e10;
+  stroke: #ffffff;
 }
 
-.nav-scan-label {
+/* Complete Golden Obsidian Polish for All Secondary & Subscreen Elements */
+.gpay-brand { color: #dfc287; }
+.upi-brand { color: #f5efe0; }
+.upi-brands-row { color: #9c9587; }
+
+.avatar-circle.purple {
+  background: linear-gradient(135deg, #2d261a 0%, #161410 100%);
+  border: 1.5px solid #dfc287;
+  color: #f4e6c3;
+}
+
+.gpay-logo-box {
+  background: #17161b;
+  border: 1px solid var(--gold-hairline);
+}
+
+.jiohotstar-badge {
+  background: linear-gradient(135deg, #2a2316, #6b5328);
+  border: 1px solid var(--gold-hairline-strong);
+  color: #f5efe0;
+}
+
+.bc-mark {
+  background: #c49b52;
+  color: #0e0e10;
+}
+
+.gpay-dot-badge {
+  background: #231f16;
+  border: 1px solid var(--gold-hairline);
   color: #dfc287;
+}
+
+.gpay-g {
+  color: #dfc287;
+}
+
+.insta-ico {
+  background: #1f1d18;
+  border: 1px solid var(--gold-hairline);
+  color: #dfc287;
+}
+
+.cibil-powered strong {
+  color: #dfc287;
+}
+
+.green-check,
+.green-dot-tick {
+  background: rgba(109, 213, 140, 0.2);
+  border: 1px solid rgba(109, 213, 140, 0.45);
+  color: #6dd58c;
+}
+
+.pocket-heart-circle {
+  background: #1f1c15;
+  border-color: var(--gold-hairline-strong);
+}
+
+.expired-badge {
+  background: rgba(14, 14, 16, 0.85);
+  border: 1px solid var(--gold-hairline);
+  color: #dfc287;
+}
+
+.voucher-top-img {
+  background: #1d1b20;
+}
+
+/* ==========================================================================
+   PS-2 KAWACH SCAM-PROOF UPI COMPONENTS (GOLDEN OBSIDIAN)
+   ========================================================================== */
+
+.scam-demo-strip {
+  padding: 8px 16px 4px;
+}
+
+.scam-demo-label {
+  display: block;
+  font-size: 11.5px;
+  color: #9c9587;
+  margin-bottom: 6px;
+}
+
+.scam-demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-warn {
+  border-color: rgba(242, 139, 130, 0.45) !important;
+  color: #f28b82 !important;
+  background: rgba(242, 139, 130, 0.1) !important;
+}
+
+.recipient-verify-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #17161b;
+  border: 1px solid var(--gold-hairline);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.recipient-verify-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.recipient-verify-copy strong {
+  display: block;
+  font-size: 14.5px;
+  color: #f5efe0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recipient-verify-copy small {
+  display: block;
+  font-size: 12px;
+  color: #9c9587;
+  margin-top: 2px;
+}
+
+.trust-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
   font-weight: 600;
 }
+
+.trust-badge.verified {
+  background: rgba(109, 213, 140, 0.14);
+  border: 1px solid rgba(109, 213, 140, 0.36);
+  color: #6dd58c;
+}
+
+.trust-badge.unverified {
+  background: rgba(242, 139, 130, 0.14);
+  border: 1px solid rgba(242, 139, 130, 0.38);
+  color: #f28b82;
+}
+
+.scam-alert-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(242, 139, 130, 0.12);
+  border: 1px solid rgba(242, 139, 130, 0.42);
+  margin-bottom: 12px;
+}
+
+.scam-alert-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(242, 139, 130, 0.2);
+  color: #f28b82;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.scam-alert-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.scam-reason-list {
+  margin: 10px 0 12px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: #f5efe0;
+  line-height: 1.4;
+}
+
+.golden-rule-callout {
+  background: rgba(223, 194, 135, 0.12);
+  border: 1px solid var(--gold-hairline-strong);
+  border-radius: 14px;
+  padding: 11px 13px;
+  font-size: 12.5px;
+  color: #f2dfb3;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+
+.family-guard-banner {
+  background: rgba(223, 194, 135, 0.12);
+  border: 1px solid var(--gold-hairline-strong);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.family-guard-banner strong {
+  display: block;
+  color: #dfc287;
+  font-size: 15px;
+}
+
+.family-guard-banner p {
+  font-size: 13px;
+  color: #c9c1b0;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.btn-danger-glass {
+  width: 100%;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(242, 139, 130, 0.14);
+  border: 1px solid rgba(242, 139, 130, 0.45);
+  color: #f28b82;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dispute-pill-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(242, 139, 130, 0.16);
+  border: 1px solid rgba(242, 139, 130, 0.4);
+  color: #f28b82;
+}
+
+.txn-row-report-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #dfc287;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(223, 194, 135, 0.28);
+  flex-shrink: 0;
+}
+
+.dispute-reason-chip {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  text-align: left;
+  background: #17161b;
+  border: 1px solid var(--gold-hairline);
+  color: #e6decb;
+  width: 100%;
+}
+
+.dispute-reason-chip.active {
+  background: rgba(223, 194, 135, 0.18);
+  border-color: #dfc287;
+  color: #f5efe0;
+}
+
+.lang-quick-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.lang-pill-chip {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: #17161b;
+  border: 1px solid var(--gold-hairline);
+  color: #c9c1b0;
+}
+
+.lang-pill-chip.active {
+  background: rgba(223, 194, 135, 0.22);
+  border-color: #dfc287;
+  color: #f5efe0;
+}
+
+.you-methods-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* ==========================================================================
+   LEFT SIDEBAR DRAWER (SLIDES IN FROM LEFT)
+   ========================================================================== */
+
+.sidebar-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  z-index: 85;
+  display: flex;
+  justify-content: flex-start;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.kawach-sidebar {
+  width: 82%;
+  max-width: 312px;
+  height: 100%;
+  background: linear-gradient(180deg, #161519 0%, #0e0e10 100%);
+  border-right: 1px solid var(--gold-hairline-strong);
+  padding: 20px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 16px 0 42px rgba(0, 0, 0, 0.7);
+  animation: slideFromLeft 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes slideFromLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--gold-hairline);
+}
+
+.sidebar-user-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-user-meta strong {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #f5efe0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-user-meta small {
+  display: block;
+  font-size: 12px;
+  color: #9c9587;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-section-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #9c9587;
+  margin-bottom: 8px;
+}
+
+.sidebar-lang-wrap .lang-quick-row {
+  margin-bottom: 0;
+}
+
+.sidebar-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.sidebar-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px;
+  border-radius: 14px;
+  text-align: left;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #f5efe0;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(212, 180, 117, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.sidebar-nav-item:active {
+  transform: scale(0.98);
+  background: rgba(223, 194, 135, 0.14);
+}
+
+.sidebar-nav-item svg {
+  width: 20px;
+  height: 20px;
+  stroke: #dfc287;
+  flex-shrink: 0;
+}
+
+.home-trusted-section {
+  padding-bottom: 46px;
+}
+
+/* ==========================================================================
+   LOGIN & LANGUAGE ONBOARDING SCREEN (GOLDEN OBSIDIAN)
+   ========================================================================== */
+
+.login-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 20px;
+  background: radial-gradient(circle at 50% 18%, rgba(212, 180, 117, 0.14) 0%, #111014 55%, #0b0b0d 100%);
+  overflow-y: auto;
+}
+
+.login-top {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.login-logo-wrap {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 12px;
+}
+
+.login-logo-wrap svg {
+  width: 100%;
+  height: 100%;
+}
+
+.login-brand {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 600;
+  color: #f5efe0;
+}
+
+.login-brand span {
+  color: #dfc287;
+}
+
+.login-tagline {
+  font-size: 13.5px;
+  color: #9c9587;
+  margin-top: 4px;
+}
+
+.login-card {
+  background: rgba(23, 22, 27, 0.85);
+  border: 1px solid var(--gold-hairline-strong);
+  border-radius: 22px;
+  padding: 20px 18px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+.login-section-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #dfc287;
+  margin-bottom: 8px;
+}
+
+.login-lang-row {
+  margin-bottom: 16px;
+}
+
+.onboard-step {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.intro-trust-pills {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.intro-trust-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #e7cc94;
+  background: rgba(223, 194, 135, 0.08);
+  border: 1px solid rgba(223, 194, 135, 0.25);
+}
+
+.onboard-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.onboard-step-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #dfc287;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(223, 194, 135, 0.1);
+  border: 1px solid rgba(223, 194, 135, 0.25);
+}
+
+.onboard-card-title {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 600;
+  color: #f5efe0;
+}
+
+.onboard-card-sub {
+  font-size: 12.5px;
+  color: #9c9587;
+  margin-top: 4px;
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+.otp-code-input {
+  text-align: center;
+  font-size: 22px !important;
+  letter-spacing: 10px;
+  font-weight: 600;
+  color: #dfc287 !important;
+}
+
+.otp-hint-text {
+  font-size: 12px;
+  color: #6dd58c;
+  margin-top: -4px;
+}
+
+.onboard-bank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.onboard-bank-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(212, 180, 117, 0.2);
+  color: #f5efe0;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.onboard-bank-row:active {
+  transform: scale(0.98);
+  background: rgba(223, 194, 135, 0.14);
+}
+
+.onboard-loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 28px 12px;
+}
+
+.onboard-loading-box strong {
+  color: #f5efe0;
+  font-size: 15px;
+}
+
+.onboard-loading-box small {
+  color: #9c9587;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.gold-spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid rgba(223, 194, 135, 0.2);
+  border-top-color: #dfc287;
+  animation: spinGold 0.85s linear infinite;
+}
+
+@keyframes spinGold {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.kyc-server-card {
+  background: rgba(14, 14, 16, 0.72);
+  border: 1px solid rgba(212, 180, 117, 0.26);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.kyc-server-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.kyc-server-row span {
+  color: #9c9587;
+  flex-shrink: 0;
+}
+
+.kyc-server-row strong {
+  color: #f5efe0;
+  text-align: right;
+  font-weight: 500;
+}
+
+.gps-server-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(223, 194, 135, 0.08);
+  border: 1px solid rgba(223, 194, 135, 0.22);
+  color: #d7cfa8;
+  font-size: 11.5px;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.gps-server-note svg {
+  color: #dfc287;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.terms-consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.42;
+  color: #f5efe0;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.terms-consent-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: #dfc287;
+}
+
+/* Compact Red Send-Money Reminder Banner */
+.send-red-warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: rgba(220, 48, 48, 0.16);
+  border: 1px solid rgba(242, 102, 102, 0.65);
+  color: #ffb4ab;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.send-red-warning-banner svg {
+  width: 18px;
+  height: 18px;
+  color: #ff5c5c;
+  flex-shrink: 0;
+}
+
+/* Receiver Bank & GPS Inspection Panel */
+.receiver-kyc-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(212, 180, 117, 0.24);
+  color: #e7cc94;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.receiver-kyc-toggle.mismatch {
+  background: rgba(220, 48, 48, 0.12);
+  border-color: rgba(242, 102, 102, 0.55);
+  color: #ff9c94;
+}
+
+.receiver-kyc-panel {
+  background: #141317;
+  border: 1px solid rgba(212, 180, 117, 0.24);
+  border-radius: 12px;
+  padding: 11px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.kyc-mismatch-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(220, 48, 48, 0.18);
+  border: 1px solid rgba(242, 102, 102, 0.5);
+  color: #ff9c94;
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.kyc-match-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(109, 213, 140, 0.14);
+  border: 1px solid rgba(109, 213, 140, 0.35);
+  color: #6dd58c;
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.chat-kyc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(223, 194, 135, 0.1);
+  border: 1px solid rgba(223, 194, 135, 0.3);
+  color: #dfc287;
+  font-size: 11.5px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+
+
 
 .upload-gallery-pill {
   background: rgba(24, 23, 27, 0.72);
