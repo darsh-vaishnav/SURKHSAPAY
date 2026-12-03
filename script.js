@@ -163,6 +163,7 @@ function createDefaultTransactions() {
       status: 'pending',
       dateLabel: '28 Nov 2026, 02:15 PM',
       safetyNote: 'Awaiting simulated family approval',
+      approvalRequested: true,
       report: null
     },
     {
@@ -205,7 +206,7 @@ function getDefaultState() {
 // ============================================================================
 const I18N = {
   en: {
-    prototypeBadge: 'Hackathon Prototype • Simulated Only',
+    prototypeBadge: 'SurakshaPay • Secure UPI Payments',
     welcomeTagline: 'Your money. Your safety.',
     chooseLanguage: 'Choose Your Language / अपनी भाषा चुनें',
     howItProtects: 'How SurakshaPay protects you',
@@ -391,7 +392,7 @@ const I18N = {
   },
 
   hi: {
-    prototypeBadge: 'हैकथॉन प्रोटोटाइप • केवल सिमुलेशन',
+    prototypeBadge: 'सुरक्षापे • सुरक्षित UPI भुगतान',
     welcomeTagline: 'आपका पैसा। आपकी सुरक्षा।',
     chooseLanguage: 'अपनी भाषा चुनें / Choose Your Language',
     howItProtects: 'सुरक्षापे (SurakshaPay) आपको कैसे बचाता है',
@@ -609,7 +610,11 @@ function loadState() {
         ...(parsed.familyGuard || {})
       },
       transactions: Array.isArray(parsed.transactions) && parsed.transactions.length
-        ? parsed.transactions
+        ? parsed.transactions.map((txn) => (
+          txn.status === 'pending' && /family approval/i.test(txn.safetyNote || '')
+            ? { ...txn, approvalRequested: true }
+            : txn
+        ))
         : createDefaultTransactions()
     };
   } catch (err) {
@@ -733,6 +738,7 @@ function navigateTo(viewName) {
   if (viewName === 'home') renderHome();
   if (viewName === 'history') renderHistory();
   if (viewName === 'profile') renderProfile();
+  if (viewName === 'family-details') renderFamilyDetails();
 }
 
 function applyLanguage() {
@@ -756,6 +762,7 @@ function applyLanguage() {
   renderHome();
   renderHistory();
   renderProfile();
+  if (ui.currentView === 'family-details') renderFamilyDetails();
   if (ui.currentView === 'send') {
     if (ui.sendStep === 1) renderSendContacts();
     if (ui.sendStep === 2) renderStep2Verify();
@@ -847,11 +854,34 @@ function renderHome() {
     });
   });
 
-  // Recent Transactions (top 3)
+  // Recent Transactions (last 4)
   const recentContainer = document.getElementById('home-recent-txns');
-  const recentTxns = state.transactions.slice(0, 3);
+  const recentTxns = state.transactions.slice(0, 4);
   recentContainer.innerHTML = recentTxns.map(renderTransactionCardHtml).join('');
   attachTxnCardListeners(recentContainer);
+}
+
+function renderFamilyDetails() {
+  const container = document.getElementById('family-details-content');
+  const fg = state.familyGuard;
+  if (!container) return;
+  if (!fg || !fg.name) {
+    container.innerHTML = `<div class="card"><h3 class="step-heading">Add a trusted family member</h3><p class="step-subtext">Choose someone you trust to help review important payments.</p><button type="button" class="btn btn-primary btn-block" id="btn-details-add-family">Add family member</button></div>`;
+    document.getElementById('btn-details-add-family').addEventListener('click', openFamilyModal);
+    return;
+  }
+  const pendingRequests = state.transactions.filter((txn) => txn.status === 'pending' && txn.approvalRequested);
+  const pendingHtml = pendingRequests.length
+    ? `<div class="card approval-requests-card"><div class="card-header-row"><h3 class="settings-heading">Approval requests</h3><span class="count-pill">${pendingRequests.length}</span></div><p class="step-subtext">Review each request. Your OTP is required before money can be sent.</p>${pendingRequests.map((txn) => `<div class="approval-request-row"><div><strong>${escapeHtml(txn.recipientName)}</strong><span>${formatINR(txn.amount)} · ${escapeHtml(txn.purpose)}</span></div><button type="button" class="btn btn-primary btn-sm" data-review-request="${escapeHtml(txn.id)}">Review</button></div>`).join('')}</div>`
+    : `<div class="card no-requests-card"><strong>No approval requests right now</strong><p class="step-subtext">Requests above ${formatINR(fg.threshold)} will appear here.</p></div>`;
+  container.innerHTML = `
+    <div class="card family-hero-card"><span class="family-status-pill">Family Guard active</span><h3>${escapeHtml(fg.name)}</h3><p>${escapeHtml(fg.relation)} · ${escapeHtml(fg.phone)}</p></div>
+    <div class="card"><h3 class="settings-heading">Protection settings</h3><div class="family-detail-list"><div><span>Approval needed above</span><strong>${formatINR(fg.threshold)}</strong></div><div><span>Unusual payment check</span><strong>${fg.approveUnusual ? 'On' : 'Off'}</strong></div><div><span>Contact method</span><strong>Family approval request</strong></div></div></div>
+    ${pendingHtml}
+    <div class="card"><h3 class="settings-heading">How your Family Guard helps</h3><ul class="family-protection-list"><li>Reviews higher-value payments before they are completed.</li><li>Adds an extra check when a payment looks unusual or risky.</li><li>Lets you cancel a payment if something does not look right.</li></ul></div>
+    <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-details-edit-family">Edit Family Guard</button>`;
+  document.getElementById('btn-details-edit-family').addEventListener('click', openFamilyModal);
+  container.querySelectorAll('[data-review-request]').forEach((btn) => btn.addEventListener('click', () => openGuardianRequest(btn.dataset.reviewRequest)));
 }
 
 // ============================================================================
@@ -912,14 +942,17 @@ function renderSendContacts() {
   const list = document.getElementById('send-contacts-list');
   list.innerHTML = MOCK_CONTACTS.map((c) => `
     <button type="button" class="contact-row-btn" data-select-contact="${escapeHtml(c.id)}">
-      <div class="contact-row-left">
-        <span class="avatar ${escapeHtml(c.tone)}">${escapeHtml(c.initials)}</span>
-        <div>
-          <strong>${escapeHtml(c.name)}</strong>
-          <span>${escapeHtml(c.upiId)} • ${escapeHtml(c.bank)}</span>
+      <span class="avatar ${escapeHtml(c.tone)}">${escapeHtml(c.initials)}</span>
+      <div class="contact-row-body">
+        <div class="contact-row-top">
+          <strong class="contact-name">${escapeHtml(c.name)}</strong>
+          <span class="verified-tag">${escapeHtml(c.relation)}</span>
         </div>
+        <span class="contact-meta">${escapeHtml(c.upiId)} • ${escapeHtml(c.bank)}</span>
       </div>
-      <span class="verified-tag">${escapeHtml(c.relation)}</span>
+      <span class="contact-chevron" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </span>
     </button>
   `).join('');
 
@@ -933,6 +966,12 @@ function renderSendContacts() {
       }
     });
   });
+
+  const recentEl = document.getElementById('send-recent-txns');
+  if (recentEl) {
+    recentEl.innerHTML = state.transactions.slice(0, 4).map(renderTransactionCardHtml).join('');
+    attachTxnCardListeners(recentEl);
+  }
 }
 
 function resolveRecipientByUpi(rawUpi) {
@@ -1004,12 +1043,12 @@ function renderStep2Verify() {
   }
 
   document.getElementById('verify-recipient-card').innerHTML = `
-    <span class="avatar avatar-lg ${escapeHtml(r.tone)}">${escapeHtml(r.initials)}</span>
+    <div class="recipient-verified-mark"><span class="avatar avatar-lg ${escapeHtml(r.tone)}">${escapeHtml(r.initials)}</span>${r.isKnown ? '<span class="trusted-tick" aria-label="Trusted contact">✓</span>' : ''}</div>
     <div>
       <h4 class="verify-name">${escapeHtml(r.name)}</h4>
       <p class="verify-upi">${escapeHtml(r.upiId)}</p>
     </div>
-    <span class="verify-bank-pill">${escapeHtml(t('bankNameLabel'))}: ${escapeHtml(r.bank)}</span>
+    <div class="account-details-card"><span class="account-details-label">Account details</span><strong>${escapeHtml(r.bank)}</strong><span>${r.isVerifiedMerchant ? 'Verified merchant account' : r.isKnown ? 'Trusted saved account' : 'New account — verify before paying'}</span></div>
     <div class="verify-status-banner ${bannerClass}">
       ${iconSvg}
       <span>${escapeHtml(bannerText)}</span>
@@ -1221,6 +1260,8 @@ function renderFamilyApprovalScreen(isPendingState) {
         status: 'pending',
         safetyNote: `Awaiting simulated approval from ${fg.name}`
       });
+      txn.approvalRequested = true;
+      saveState();
       ui.pendingFamilyTxnId = txn.id;
       renderFamilyApprovalScreen(true);
     });
@@ -1248,7 +1289,9 @@ function renderFamilyApprovalScreen(isPendingState) {
 
       <div class="sim-approver-box">
         <span class="sim-approver-title">${escapeHtml(t('simApproverHeading'))}</span>
-        <p class="sim-disclaimer" style="text-align:left">${escapeHtml(t('familySimNotice'))}</p>
+        <p class="sim-disclaimer" style="text-align:left">Enter the guardian OTP to approve this one payment. Demo OTP: <strong>2468</strong>.</p>
+        <input id="family-approval-otp" class="text-input otp-input" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit OTP" aria-label="Guardian approval OTP" />
+        <p class="field-error hidden" id="family-otp-error"></p>
         <div class="approver-btn-row">
           <button type="button" class="btn btn-emerald" id="btn-family-approve">
             ${escapeHtml(t('approveAsBtn'))} ${escapeHtml(fg.name.split(' ')[0])}
@@ -1260,9 +1303,7 @@ function renderFamilyApprovalScreen(isPendingState) {
       </div>
     `;
 
-    document.getElementById('btn-family-approve').addEventListener('click', () => {
-      resolvePendingFamilyTxn('success');
-    });
+    document.getElementById('btn-family-approve').addEventListener('click', () => approveWithGuardianOtp());
     document.getElementById('btn-family-reject').addEventListener('click', () => {
       resolvePendingFamilyTxn('failed');
     });
@@ -1277,7 +1318,8 @@ function resolvePendingFamilyTxn(outcome) {
     txn.status = outcome;
     if (outcome === 'success') {
       state.balance = Math.max(0, Number(state.balance) - Number(txn.amount));
-      txn.safetyNote = `Approved by ${fg.name} (Simulated)`;
+      txn.safetyNote = `Approved by ${fg.name} with guardian OTP (Simulated)`;
+      txn.approvalUsed = true;
     } else {
       txn.safetyNote = `Rejected by ${fg.name} (Simulated)`;
     }
@@ -1285,6 +1327,33 @@ function resolvePendingFamilyTxn(outcome) {
     showPaymentResultScreen(txn);
   }
   ui.pendingFamilyTxnId = null;
+}
+
+function approveWithGuardianOtp() {
+  const input = document.getElementById('family-approval-otp');
+  const error = document.getElementById('family-otp-error');
+  if (!input || input.value.trim() !== '2468') {
+    if (error) {
+      error.textContent = 'Enter the correct 4-digit guardian OTP.';
+      error.classList.remove('hidden');
+    }
+    return;
+  }
+  resolvePendingFamilyTxn('success');
+}
+
+function openGuardianRequest(txnId) {
+  const txn = state.transactions.find((item) => item.id === txnId && item.status === 'pending');
+  const fg = state.familyGuard;
+  if (!txn || !fg) return;
+  ui.pendingFamilyTxnId = txn.id;
+  document.getElementById('family-gate-card').innerHTML = `
+    <div class="gate-hero"><div class="gate-icon gate-icon-amber">✓</div><h3 class="step-heading">Approval request</h3><p class="step-subtext">Approve this single payment only after checking the recipient and amount.</p></div>
+    <div class="detail-kv-list"><div class="detail-kv"><span>Recipient</span><strong>${escapeHtml(txn.recipientName)}</strong></div><div class="detail-kv"><span>Amount</span><strong>${formatINR(txn.amount)}</strong></div><div class="detail-kv"><span>Purpose</span><strong>${escapeHtml(txn.purpose)}</strong></div><div class="detail-kv"><span>Requested by</span><strong>Abhishek</strong></div></div>
+    <div class="sim-approver-box"><span class="sim-approver-title">Guardian confirmation</span><p class="sim-disclaimer" style="text-align:left">Enter your OTP to approve this one transaction. Demo OTP: <strong>2468</strong>.</p><input id="family-approval-otp" class="text-input otp-input" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit OTP" /><p class="field-error hidden" id="family-otp-error"></p><div class="approver-btn-row"><button type="button" class="btn btn-emerald" id="btn-family-approve">Approve payment</button><button type="button" class="btn btn-danger-outline" id="btn-family-reject">Reject</button></div></div>`;
+  document.getElementById('btn-family-approve').addEventListener('click', approveWithGuardianOtp);
+  document.getElementById('btn-family-reject').addEventListener('click', () => resolvePendingFamilyTxn('failed'));
+  navigateTo('family-approval');
 }
 
 function recordTransaction({ status, safetyNote }) {
@@ -1795,13 +1864,20 @@ function bindEvents() {
 
   document.getElementById('btn-qa-send').addEventListener('click', () => startSendFlow(1));
   document.getElementById('btn-home-all-contacts').addEventListener('click', () => startSendFlow(1));
+  document.getElementById('btn-send-see-history').addEventListener('click', () => navigateTo('history'));
   document.getElementById('btn-qa-scan').addEventListener('click', () => {
     document.getElementById('qr-preview-card').classList.add('hidden');
     navigateTo('qr');
   });
   document.getElementById('btn-qa-request').addEventListener('click', () => navigateTo('request'));
+  document.getElementById('btn-qa-bank').addEventListener('click', () => showToast('Bank transfer setup is coming soon. Use Send Money for UPI transfers.'));
+  document.getElementById('btn-dashboard-promo').addEventListener('click', () => startSendFlow(1));
+  document.getElementById('btn-services-all').addEventListener('click', () => showToast('More bill payment services are coming soon.'));
+  document.querySelectorAll('[data-service]').forEach((btn) => {
+    btn.addEventListener('click', () => showToast(`${btn.dataset.service} service is coming soon.`));
+  });
   document.getElementById('btn-home-see-history').addEventListener('click', () => navigateTo('history'));
-  document.getElementById('btn-home-manage-family').addEventListener('click', openFamilyModal);
+  document.getElementById('btn-home-manage-family').addEventListener('click', () => navigateTo('family-details'));
 
   // Generic subview back buttons
   document.querySelectorAll('[data-nav-back]').forEach((btn) => {
@@ -1854,6 +1930,10 @@ function bindEvents() {
   document.getElementById('btn-step2-change').addEventListener('click', () => setSendStep(1));
 
   // Quick amount chips
+  document.getElementById('input-amount').addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+  });
+
   document.querySelectorAll('.amt-chip[data-amt]').forEach((chip) => {
     chip.addEventListener('click', () => {
       document.getElementById('input-amount').value = chip.dataset.amt;
@@ -2002,6 +2082,7 @@ function bindEvents() {
     closeFamilyModal();
     renderHome();
     renderProfile();
+    if (ui.currentView === 'family-details') renderFamilyDetails();
     showToast(t('familySavedToast'));
   });
 }

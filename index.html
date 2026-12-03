@@ -22,7 +22,7 @@
         <div class="onboarding-top">
           <div class="demo-pill">
             <span class="demo-dot" aria-hidden="true"></span>
-            <span data-i18n="prototypeBadge">Hackathon Prototype • Simulated Only</span>
+            <span data-i18n="prototypeBadge">SurakshaPay • Secure UPI Payments</span>
           </div>
 
           <!-- SurakshaPay Brand Mark -->
@@ -71,7 +71,6 @@
                 </span>
                 <div>
                   <strong data-i18n="prot1Title">See real name before paying</strong>
-                  <p data-i18n="prot1Desc">Always verify the recipient's bank name and UPI ID clearly.</p>
                 </div>
               </li>
               <li>
@@ -80,7 +79,6 @@
                 </span>
                 <div>
                   <strong data-i18n="prot2Title">Instant scam warnings</strong>
-                  <p data-i18n="prot2Desc">Alerts you before paying unknown IDs or fake cashback requests.</p>
                 </div>
               </li>
               <li>
@@ -89,7 +87,6 @@
                 </span>
                 <div>
                   <strong data-i18n="prot3Title">Trusted family approval</strong>
-                  <p data-i18n="prot3Desc">Get a family member's check on large or unusual payments.</p>
                 </div>
               </li>
             </ul>
@@ -101,7 +98,6 @@
             <span data-i18n="continueBtn">Continue</span>
             <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
-          <p class="sim-disclaimer" data-i18n="simDisclaimerShort">Demo prototype: No real bank account or UPI PIN is used.</p>
         </div>
       </section>
 
@@ -166,6 +162,12 @@
               </div>
             </div>
 
+            <button type="button" class="dashboard-promo" id="btn-dashboard-promo">
+              <span class="promo-sparkle">✦</span>
+              <span><small>SAFETY FIRST</small><strong>Pay safely with a verified name</strong><em>Check before you send <b>→</b></em></span>
+              <span class="promo-shield">✓</span>
+            </button>
+
             <!-- Quick Actions -->
             <div class="quick-actions-grid" role="group" aria-label="Quick Actions">
               <button type="button" class="quick-action-btn qa-primary" id="btn-qa-send">
@@ -188,7 +190,24 @@
                 </span>
                 <span class="qa-label" data-i18n="requestMoney">Request Money</span>
               </button>
+
+              <button type="button" class="quick-action-btn" id="btn-qa-bank">
+                <span class="qa-icon qa-icon-purple" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 21h18"/></svg>
+                </span>
+                <span class="qa-label">Bank Transfer</span>
+              </button>
             </div>
+
+            <section class="dashboard-services" aria-label="Recharge and bills">
+              <div class="section-head"><h3>Recharge &amp; Bills</h3><button type="button" class="text-link-btn" id="btn-services-all">View all →</button></div>
+              <div class="services-grid">
+                <button type="button" class="service-action" data-service="Mobile recharge"><span>⚡</span><b>Mobile<br/>Recharge</b></button>
+                <button type="button" class="service-action" data-service="Electricity bill"><span>💡</span><b>Electricity<br/>Bill</b></button>
+                <button type="button" class="service-action" data-service="DTH recharge"><span>📡</span><b>DTH<br/>Recharge</b></button>
+                <button type="button" class="service-action" data-service="Loan repayment"><span>₹</span><b>Loan<br/>Repayment</b></button>
+              </div>
+            </section>
 
             <!-- Prominent Non-Intrusive Safety Status Card -->
             <div class="card safety-status-card">
@@ -294,6 +313,14 @@
                 <h4 data-i18n="savedContacts">Saved &amp; Verified Contacts</h4>
               </div>
               <div class="contact-select-list" id="send-contacts-list">
+                <!-- Populated dynamically -->
+              </div>
+
+              <div class="section-head send-history-head">
+                <h4>Recent payments</h4>
+                <button type="button" class="text-link-btn" id="btn-send-see-history">View full history</button>
+              </div>
+              <div class="txn-list compact-txn-list" id="send-recent-txns">
                 <!-- Populated dynamically -->
               </div>
             </div>
@@ -507,6 +534,18 @@
             <div class="card family-gate-card" id="family-gate-card">
               <!-- Populated dynamically -->
             </div>
+          </section>
+
+          <section class="view" id="view-family-details" aria-label="Trusted Family Member">
+            <div class="subview-header">
+              <button type="button" class="back-btn" data-nav-back="home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span data-i18n="backBtn">Back</span>
+              </button>
+              <h2 class="subview-title">Family Safety</h2>
+              <span class="spacer-40"></span>
+            </div>
+            <div class="family-details-page" id="family-details-content"></div>
           </section>
 
           <!-- -------------------------------------------------------
