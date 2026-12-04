@@ -2328,7 +2328,27 @@
     openSheet(`
       <h3 class="sheet-title">Trusted family approval</h3>
       <p class="sheet-sub">Pending members stay in their assigned slot. Adding a secondary requires OTP approval from the verified primary.</p>
-      ${[primary, secondary].filter(Boolean).map((m) => `<div class="golden-rule-callout" style="margin-top:8px;"><strong>${m.role} trusted member</strong><br>${m.name} • ${m.verified ? 'Verified' : 'OTP verification pending'}<button type="button" class="btn-gpay-outline full-width" data-view-trusted="${m.id}" aria-expanded="false" style="margin-top:10px;">View details</button><div class="hidden" id="trusted-details-${m.id}" style="margin-top:10px;font-size:13px;line-height:1.8;"><div><span style="color:#9c9587;">Name</span>: ${m.name}</div><div><span style="color:#9c9587;">Role</span>: ${m.role}</div><div><span style="color:#9c9587;">Relationship</span>: ${m.relationship || 'Not provided'}</div><div><span style="color:#9c9587;">Mobile</span>: ${m.phone || 'Not provided'}</div><div><span style="color:#9c9587;">Verification</span>: ${m.verified ? 'Verified' : 'Pending'}</div></div>${!m.verified ? `<button type="button" class="btn-gpay-outline full-width" data-verify-trusted="${m.id}" style="margin-top:10px;">Verify now</button><div class="hidden" id="verify-trusted-form-${m.id}" style="margin-top:10px;">${m.role === 'Secondary' ? `<label class="helper-caption">Primary ${primary?.name || ''} approval OTP</label><input id="verify-primary-otp-${m.id}" inputmode="numeric" maxlength="6" placeholder="Primary OTP: 123456" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px;background:#17161b;border:1px solid #555;color:#fff;">` : ''}<label class="helper-caption">${m.role === 'Secondary' ? 'New member' : 'Member'} OTP (demo: 123456)</label><input id="verify-trusted-otp-${m.id}" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" style="width:100%;padding:12px;border-radius:10px;background:#17161b;border:1px solid #555;color:#fff;"><button type="button" class="btn-gpay-primary full-width" data-confirm-trusted="${m.id}" style="margin-top:8px;">Verify now</button></div>` : ''}<button type="button" class="btn-danger-glass full-width" data-remove-trusted="${m.id}" style="margin-top:8px;">Remove ${m.role.toLowerCase()}</button></div>`).join('')}
+      ${[primary, secondary].filter(Boolean).map((m) => `
+        <div class="trusted-member-card">
+          <div class="trusted-member-heading">
+            <div class="trusted-member-summary">
+              <strong>${m.role} trusted member</strong>
+              <span>${m.name}</span>
+              <small class="${m.verified ? 'trusted-status-verified' : 'trusted-status-pending'}">${m.verified ? 'Verified' : 'OTP verification pending'}</small>
+            </div>
+            <button type="button" class="trusted-details-toggle" data-view-trusted="${m.id}" aria-expanded="false">View details</button>
+          </div>
+          <div class="trusted-member-details hidden" id="trusted-details-${m.id}">
+            <div><span>Name</span><strong>${m.name}</strong></div>
+            <div><span>Role</span><strong>${m.role}</strong></div>
+            <div><span>Relationship</span><strong>${m.relationship || 'Not provided'}</strong></div>
+            <div><span>Mobile</span><strong>${m.phone || 'Not provided'}</strong></div>
+            <div><span>Verification</span><strong>${m.verified ? 'Verified' : 'Pending'}</strong></div>
+          </div>
+          ${!m.verified ? `<button type="button" class="btn-gpay-outline full-width trusted-member-action" data-verify-trusted="${m.id}">Verify now</button>
+          <div class="hidden trusted-otp-form" id="verify-trusted-form-${m.id}">${m.role === 'Secondary' ? `<label class="helper-caption">Primary ${primary?.name || ''} approval OTP</label><input id="verify-primary-otp-${m.id}" inputmode="numeric" maxlength="6" placeholder="Primary OTP: 123456">` : ''}<label class="helper-caption">${m.role === 'Secondary' ? 'New member' : 'Member'} OTP (demo: 123456)</label><input id="verify-trusted-otp-${m.id}" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP"><button type="button" class="btn-gpay-primary full-width" data-confirm-trusted="${m.id}">Verify now</button></div>` : ''}
+          <button type="button" class="btn-danger-glass full-width trusted-member-action" data-remove-trusted="${m.id}">Remove ${m.role.toLowerCase()}</button>
+        </div>`).join('')}
       ${primary && secondary ? '' : `<h4 style="margin:16px 0 8px;color:#dfc287;">Add ${primary ? 'secondary' : 'primary'} trusted member</h4>`}
       ${primary && secondary ? '' : `
       <div class="gpay-form">
