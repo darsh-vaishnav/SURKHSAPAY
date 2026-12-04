@@ -3998,13 +3998,14 @@ html, body {
   color: #17161b;
 }
 
-.language-select-wrap > span {
+.language-select-arrow {
   position: absolute;
   right: 15px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--gpay-blue);
-  font-size: 24px;
+  width: 18px;
+  height: 18px;
   pointer-events: none;
 }
 
