@@ -192,6 +192,7 @@
         relationship: '',
         memberPhone: '',
         memberEmail: '',
+        members: [],
         threshold: 5000
       },
       savedBillers: [],
@@ -537,8 +538,9 @@
         }
         if (!parsed.familyGuard) {
           parsed.familyGuard = createDefaultState().familyGuard;
-        } else if (!parsed.familyGuard.relationship || !parsed.familyGuard.memberEmail) {
-          parsed.familyGuard = { ...createDefaultState().familyGuard };
+        } else {
+          parsed.familyGuard.members = Array.isArray(parsed.familyGuard.members) ? parsed.familyGuard.members : (parsed.familyGuard.memberName ? [{ name: parsed.familyGuard.memberName, relationship: parsed.familyGuard.relationship || '', phone: parsed.familyGuard.memberPhone || '', email: parsed.familyGuard.memberEmail || '', verified: true, role: 'Primary' }] : []);
+          if (!parsed.familyGuard.relationship || !parsed.familyGuard.memberEmail) parsed.familyGuard.enabled = Boolean(parsed.familyGuard.memberName);
         }
         if (!Number.isFinite(parsed.walletBalance)) parsed.walletBalance = 0;
         return parsed;
@@ -1786,9 +1788,7 @@
             const disputeTag = tx.disputeRef
               ? `<span class="dispute-pill-tag">Disputed</span>`
               : '';
-            const reportBtn = !tx.disputeRef
-              ? `<button type="button" class="txn-row-report-btn" data-report-txn="${tx.id}">Report</button>`
-              : '';
+            const reportBtn = `<button type="button" class="txn-row-report-btn" data-open-txn="${tx.id}">Details</button>`;
             return `
             <div class="txn-row-item" style="display:flex;align-items:center;gap:12px;">
               <button type="button" data-open-txn="${tx.id}" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;">
@@ -1811,6 +1811,9 @@
   function openTransactionReceiptSheet(txId) {
     const tx = state.transactions.find((t) => t.id === txId);
     if (!tx) return;
+    const txBank = tx.bankDetails || state.banks.find((b) => b.short === tx.method) || state.banks[0] || null;
+    const bankLocation = txBank ? (txBank.bankBranchLocation || txBank.branch || state.user.bankBranch || 'Not available') : 'Not available';
+    const bankAccount = txBank ? (txBank.accountNo || `•••• •••• ${txBank.last4 || 'unavailable'}`) : 'Not available';
     openSheet(`
       <div style="text-align:center;padding:8px 0 14px;">
         <div style="width:48px;height:48px;border-radius:50%;background:rgba(109,213,140,0.16);border:1px solid rgba(109,213,140,0.35);color:#6dd58c;font-size:24px;display:inline-flex;align-items:center;justify-content:center;">✓</div>
@@ -1823,6 +1826,16 @@
         <div style="display:flex;justify-content:space-between;"><span style="color:#9c9587;">UPI Transaction ID</span><strong>${tx.upiRef}</strong></div>
         ${tx.paidByLabel ? `<div style="display:flex;justify-content:space-between;"><span style="color:#9c9587;">Sponsor</span><strong>${tx.paidByLabel}</strong></div>` : ''}
         ${tx.disputeRef ? `<div style="display:flex;justify-content:space-between;"><span style="color:#f28b82;">Complaint Ref</span><strong style="color:#f28b82;">${tx.disputeRef}</strong></div>` : ''}
+        <button type="button" class="btn-gpay-outline full-width" id="btn-view-all-txn-details" aria-expanded="false" style="margin-top:4px;">View all details</button>
+        <div id="all-txn-details" class="hidden" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(212,180,117,0.2);padding-top:10px;">
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#9c9587;">Bank name</span><strong style="text-align:right;">${txBank ? txBank.name : 'Not available'}</strong></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#9c9587;">Account number</span><strong style="text-align:right;">${bankAccount}</strong></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#9c9587;">IFSC code</span><strong style="text-align:right;">${txBank ? (txBank.ifsc || 'Not available') : 'Not available'}</strong></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#9c9587;">Bank branch</span><strong style="text-align:right;">${bankLocation}</strong></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#9c9587;">Current location</span><strong style="text-align:right;">${state.user.frequentGps || 'Not available'}</strong></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#9c9587;">Date and time</span><strong style="text-align:right;">${tx.timeLabel || tx.dateText}</strong></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#9c9587;">Status</span><strong style="text-align:right;">${tx.status}</strong></div>
+        </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">
         ${
@@ -1833,6 +1846,13 @@
         <button type="button" class="btn-gpay-primary full-width" id="btn-close-receipt">Done</button>
       </div>
     `);
+    document.getElementById('btn-view-all-txn-details').onclick = (e) => {
+      const details = document.getElementById('all-txn-details');
+      const expanded = e.currentTarget.getAttribute('aria-expanded') === 'true';
+      details.classList.toggle('hidden', expanded);
+      e.currentTarget.setAttribute('aria-expanded', String(!expanded));
+      e.currentTarget.textContent = expanded ? 'View all details' : 'Hide details';
+    };
     document.getElementById('btn-close-receipt').onclick = closeSheet;
     const repBtn = document.getElementById('btn-receipt-report');
     if (repBtn) repBtn.onclick = () => openDisputeSheet(tx.id);
@@ -1845,7 +1865,8 @@
       'Tricked / Scam payment',
       'Did not receive goods or service',
       'Money deducted twice',
-      'I did not make this payment'
+      'I did not make this payment',
+      'Others'
     ];
     let selectedReason = reasons[0];
 
@@ -1896,7 +1917,8 @@
           <div style="width:52px;height:52px;border-radius:50%;background:rgba(223,194,135,0.18);border:1px solid #dfc287;color:#dfc287;font-size:24px;display:inline-flex;align-items:center;justify-content:center;">✓</div>
           <h3 class="sheet-title" style="margin-top:12px;">Report Filed</h3>
           <p class="sheet-sub">Complaint Reference: <strong style="color:#dfc287;">${ref}</strong></p>
-          <p style="font-size:13px;color:#9c9587;margin-bottom:16px;">Reason: ${selectedReason}. Suraksha Pay and UPI dispute protection will track this transaction.</p>
+          <p style="font-size:13px;color:#9c9587;margin-bottom:16px;">Reason: ${selectedReason}. ${selectedReason === 'Others' ? 'An AI support call is connecting now. Our team will review your query and update you within 24 hours.' : 'Suraksha Pay and UPI dispute protection will track this transaction.'}</p>
+          ${selectedReason === 'Others' ? '<div class="golden-rule-callout" style="margin-bottom:14px;">☎ AI Support • Call connected<br><small>Your query is under review. We will update you within 24 hours.</small></div>' : ''}
           <button type="button" class="btn-gpay-primary full-width" id="btn-dispute-ok">Done</button>
         </div>
       `);
@@ -2284,13 +2306,28 @@
 
   function openFamilyGuardSettingsSheet() {
     const fg = state.familyGuard;
+    fg.members = Array.isArray(fg.members) ? fg.members : [];
+    fg.members.forEach((m, i) => { if (!m.id) m.id = `trusted-existing-${i}`; });
+    if (!fg.members.some((m) => m.role === 'Primary')) {
+      const unassigned = fg.members.find((m) => !m.role);
+      if (unassigned) unassigned.role = 'Primary';
+    }
+    if (!fg.members.some((m) => m.role === 'Secondary')) {
+      const unassigned = fg.members.find((m) => !m.role && m !== fg.members.find((x) => x.role === 'Primary'));
+      if (unassigned) unassigned.role = 'Secondary';
+    }
+    const primary = fg.members.find((m) => m.role === 'Primary');
+    const secondary = fg.members.find((m) => m.role === 'Secondary');
     openSheet(`
-      <h3 class="sheet-title">Primary trusted person</h3>
-      <p class="sheet-sub">Payments above ₹5,000 wait for this person’s approval before money leaves your account.</p>
+      <h3 class="sheet-title">Trusted family approval</h3>
+      <p class="sheet-sub">Pending members stay in their assigned slot. Adding a secondary requires OTP approval from the verified primary.</p>
+      ${[primary, secondary].filter(Boolean).map((m) => `<div class="golden-rule-callout" style="margin-top:8px;"><strong>${m.role} trusted member</strong><br>${m.name} • ${m.verified ? 'Verified' : 'OTP verification pending'}${!m.verified ? `<button type="button" class="btn-gpay-outline full-width" data-verify-trusted="${m.id}" style="margin-top:10px;">Verify now</button><div class="hidden" id="verify-trusted-form-${m.id}" style="margin-top:10px;">${m.role === 'Secondary' ? `<label class="helper-caption">Primary ${primary?.name || ''} approval OTP</label><input id="verify-primary-otp-${m.id}" inputmode="numeric" maxlength="6" placeholder="Primary OTP: 123456" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px;background:#17161b;border:1px solid #555;color:#fff;">` : ''}<label class="helper-caption">${m.role === 'Secondary' ? 'New member' : 'Member'} OTP (demo: 123456)</label><input id="verify-trusted-otp-${m.id}" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" style="width:100%;padding:12px;border-radius:10px;background:#17161b;border:1px solid #555;color:#fff;"><button type="button" class="btn-gpay-primary full-width" data-confirm-trusted="${m.id}" style="margin-top:8px;">Verify now</button></div>` : ''}<button type="button" class="btn-danger-glass full-width" data-remove-trusted="${m.id}" style="margin-top:8px;">Remove ${m.role.toLowerCase()}</button></div>`).join('')}
+      ${primary && secondary ? '' : `<h4 style="margin:16px 0 8px;color:#dfc287;">Add ${primary ? 'secondary' : 'primary'} trusted member</h4>`}
+      ${primary && secondary ? '' : `
       <div class="gpay-form">
         <div class="gpay-field">
           <label>Trusted person’s name</label>
-          <input type="text" id="fg-member-name" value="${fg.memberName || ''}" placeholder="Full name" />
+          <input type="text" id="fg-member-name" value="" placeholder="Full name" />
         </div>
         <div class="gpay-field">
           <label>Relationship</label>
@@ -2298,27 +2335,48 @@
         </div>
         <div class="gpay-field">
           <label>Contact number</label>
-          <input type="tel" id="fg-member-phone" value="${fg.memberPhone || ''}" placeholder="10-digit mobile number" />
+          <input type="tel" id="fg-member-phone" value="" placeholder="10-digit mobile number" />
         </div>
-        <div class="gpay-field">
-          <label>Email</label>
-          <input type="email" id="fg-member-email" value="${fg.memberEmail || ''}" placeholder="name@example.com" />
-        </div>
-        <p class="helper-caption">Approval threshold: ₹5,000</p>
-        <button type="button" class="btn-gpay-primary full-width" id="btn-save-fg">Save settings</button>
-      </div>
+        <button type="button" class="btn-gpay-primary full-width" id="btn-save-fg">Send OTP</button>
+        <div id="fg-otp-block" class="hidden"><p class="helper-caption">Demo OTP: <strong>123456</strong></p><div class="gpay-field"><label>Enter OTP</label><input id="fg-otp" inputmode="numeric" maxlength="6" placeholder="6-digit OTP"></div><button type="button" class="btn-gpay-primary full-width" id="btn-verify-fg">Verify and add member</button></div>
+      </div>`}
     `);
-    document.getElementById('btn-save-fg').onclick = () => {
-      state.familyGuard.memberName = document.getElementById('fg-member-name').value.trim();
-      state.familyGuard.relationship = document.getElementById('fg-relationship').value.trim();
-      state.familyGuard.memberPhone = document.getElementById('fg-member-phone').value.trim();
-      state.familyGuard.memberEmail = document.getElementById('fg-member-email').value.trim();
-      state.familyGuard.threshold = 5000;
-      state.familyGuard.enabled = Boolean(state.familyGuard.memberName && state.familyGuard.relationship && state.familyGuard.memberPhone && state.familyGuard.memberEmail);
-      saveState();
-      closeSheet();
-      renderAllTabs();
-      showToast('Trusted Family Guard updated');
+    document.querySelectorAll('[data-remove-trusted]').forEach((btn) => btn.onclick = () => {
+      const member = fg.members.find((m) => String(m.id) === btn.dataset.removeTrusted);
+      if (!member) return;
+      if (member.verified && member.role === 'Primary' && !fg.members.some((m) => m.role === 'Secondary' && m.verified)) { showToast('Verify a secondary trusted member before removing the primary'); return; }
+      fg.members = fg.members.filter((m) => m !== member);
+      if (member.role === 'Primary') { const replacement = fg.members.find((m) => m.role === 'Secondary' && m.verified) || fg.members.find((m) => !m.verified); if (replacement) replacement.role = 'Primary'; }
+      const nextPrimary = fg.members.find((m) => m.verified && m.role === 'Primary');
+      fg.memberName = nextPrimary?.name || ''; fg.relationship = nextPrimary?.relationship || ''; fg.memberPhone = nextPrimary?.phone || ''; fg.memberEmail = nextPrimary?.email || '';
+      fg.enabled = Boolean(nextPrimary);
+      saveState(); openFamilyGuardSettingsSheet(); renderAllTabs();
+    });
+    document.querySelectorAll('[data-verify-trusted]').forEach((btn) => btn.onclick = () => {
+      const form = document.getElementById(`verify-trusted-form-${btn.dataset.verifyTrusted}`);
+      form.classList.remove('hidden');
+      btn.textContent = 'OTP sent — enter code below';
+    });
+    document.querySelectorAll('[data-confirm-trusted]').forEach((btn) => btn.onclick = () => {
+      const member = fg.members.find((m) => String(m.id) === btn.dataset.confirmTrusted);
+      if (!member) return;
+      if (member.role === 'Secondary' && document.getElementById(`verify-primary-otp-${member.id}`).value !== '123456') { showToast('Primary member approval OTP is required (demo: 123456)'); return; }
+      if (document.getElementById(`verify-trusted-otp-${member.id}`).value !== '123456') { showToast('Enter the demo OTP 123456'); return; }
+      member.verified = true;
+      fg.enabled = true;
+      const currentPrimary = fg.members.find((m) => m.verified && m.role === 'Primary');
+      fg.memberName = currentPrimary.name; fg.relationship = currentPrimary.relationship; fg.memberPhone = currentPrimary.phone; fg.memberEmail = currentPrimary.email || '';
+      saveState(); openFamilyGuardSettingsSheet(); renderAllTabs(); showToast(`${member.role} member verified`);
+    });
+    const sendOtp = document.getElementById('btn-save-fg');
+    if (sendOtp) sendOtp.onclick = () => {
+      const phone = document.getElementById('fg-member-phone').value.trim();
+      const name = document.getElementById('fg-member-name').value.trim();
+      if (!name || phone.length < 10) { showToast('Enter a name and valid mobile number'); return; }
+      if (primary && !primary.verified) { showToast('Verify the pending primary before adding a secondary'); return; }
+      const role = primary ? 'Secondary' : 'Primary';
+      fg.members.push({ id: `trusted-${Date.now()}`, name, relationship: document.getElementById('fg-relationship').value.trim(), phone, email: '', verified: false, role, otpSent: true });
+      saveState(); openFamilyGuardSettingsSheet(); renderAllTabs(); showToast(`OTP sent to ••••••${phone.slice(-4)}`);
     };
   }
 
@@ -2369,6 +2427,13 @@
       shortDate: '3 Dec',
       timeLabel: `Today, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
       method: methodLabel,
+      bankDetails: {
+        name: state.banks[idx].name,
+        accountNo: state.banks[idx].accountNo || `•••• •••• ${state.banks[idx].last4}`,
+        last4: state.banks[idx].last4,
+        ifsc: state.banks[idx].ifsc || '',
+        branch: state.banks[idx].bankBranchLocation || state.banks[idx].branch || state.user.bankBranch || ''
+      },
       paidByLabel: paidBy,
       status: 'Paid',
       upiRef: String(Math.floor(600000000000 + Math.random() * 99999999999))
@@ -2600,7 +2665,8 @@
 
     const startBtn = document.getElementById('btn-onboard-start');
     if (startBtn) {
-      startBtn.addEventListener('click', () => {
+      startBtn.addEventListener('click', (event) => {
+        event.preventDefault();
         setOnboardingStep('mobile');
       });
     }
