@@ -962,7 +962,7 @@
       balSub.textContent = 'Check';
     } else {
       const primary = state.banks[0];
-      heroBtn.textContent = `${t('checkBalBtn')} • ${primary.short}`;
+      heroBtn.textContent = 'Suraksha Pay';
       balSub.textContent = primary.short;
     }
     applyLanguage();
@@ -1232,10 +1232,13 @@
     }
 
     closeTopSubscreen();
+    const savedRecipient = state.contacts.some((contact) => contact.upi === recipientUpi);
     openPaymentConfirmSheet({
       recipientName,
       recipientUpi,
-      presetAmount: presetAmount ? Number(presetAmount) : undefined
+      presetAmount: presetAmount ? Number(presetAmount) : undefined,
+      isUnknownQr: !savedRecipient,
+      forceUnknown: !savedRecipient
     });
   }
 
@@ -2069,24 +2072,29 @@
     const hasBank = state.banks.length > 0;
     const savedContact = !forceUnknown && contactId ? getContactById(contactId) : (!forceUnknown && state.contacts.find((c) => c.upi === recipientUpi));
     const isSaved = Boolean(savedContact) || (recipientUpi || '').includes('bharatbill') || (recipientUpi || '').includes('googleplay');
+    const isUnknownRecipient = !isSaved;
     const bankLabel = inferBankFromUpi(recipientUpi);
     const receiverKyc = getReceiverServerDetails({ recipientName, recipientUpi, isSaved, isUnknownQr, isCollectRequest, forceUnknown });
     const kycExpandedDefault = receiverKyc.locationMismatch || !isSaved;
+    const bankPickerHtml = hasBank ? (isUnknownRecipient
+      ? `<div id="unknown-bank-picker" style="display:flex;flex-direction:column;gap:8px;">${state.banks.map((b, i) => `<button type="button" class="unknown-bank-option ${i === 0 ? 'selected' : ''}" data-select-bank="${i}"><span class="unknown-bank-logo" style="background:${b.color || '#8c6a2e'};">${b.short || b.name.slice(0, 2)}</span><span class="unknown-bank-copy"><strong>${b.name}</strong><small>Account •••• ${b.last4}</small></span><span class="unknown-bank-check">${i === 0 ? '✓' : ''}</span></button>`).join('')}</div><select id="sheet-pay-method" class="hidden">${state.banks.map((b, i) => `<option value="bank-${i}">${b.name} ••${b.last4}</option>`).join('')}</select>`
+      : `<select id="sheet-pay-method" style="width:100%;border:none;background:#1c1b20;color:#f5efe0;font-size:14.5px;font-weight:500;outline:none;">${state.banks.map((b, i) => `<option value="bank-${i}">${b.name} ••${b.last4}</option>`).join('')}</select>`)
+      : `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><span style="font-size:13px;color:#f28b82;">No bank account linked</span><button type="button" class="text-btn-blue" id="btn-quick-link-sbi">+ Quick Link SBI</button></div>`;
 
     openSheet(`
       <p style="font-size:12px;color:#dfc287;font-weight:600;margin-bottom:8px;">${t('confirmRecipient')}</p>
       <div class="recipient-verify-card">
-        <span class="avatar-circle" style="background:${isSaved ? '#2A2419' : '#4a1d1d'};border:1px solid ${isSaved ? '#dfc287' : '#f28b82'};">${(recipientName || 'U').trim().charAt(0).toUpperCase()}</span>
+        <span class="avatar-circle ${isUnknownRecipient ? 'unknown-recipient-avatar' : ''}" style="background:${isSaved ? '#2A2419' : '#4a1d1d'};border:1px solid ${isSaved ? '#dfc287' : '#f28b82'};">${(recipientName || 'U').trim().charAt(0).toUpperCase()}</span>
         <div class="recipient-verify-copy">
-          <strong>${recipientName}</strong>
-          <small>${recipientUpi || 'Verified UPI ID'} • ${bankLabel}</small>
-          <span class="trust-badge ${isSaved ? 'verified' : 'unverified'}">
+          <strong class="${isUnknownRecipient ? 'unknown-recipient-copy' : ''}">${recipientName}</strong>
+          <small class="${isUnknownRecipient ? 'unknown-recipient-copy' : ''}">${recipientUpi || 'Verified UPI ID'} • ${bankLabel}</small>
+          <span class="trust-badge ${isSaved ? 'verified' : 'unverified'} ${isUnknownRecipient ? 'unknown-recipient-badge' : ''}">
             ${isSaved ? `✓ ${t('savedBadge')}` : `⚠ ${t('unknownBadge')}`}
           </span>
         </div>
       </div>
 
-      <button type="button" class="receiver-kyc-toggle ${receiverKyc.locationMismatch ? 'mismatch' : ''}" id="btn-toggle-receiver-kyc">
+      ${isUnknownRecipient ? '' : `<button type="button" class="receiver-kyc-toggle ${receiverKyc.locationMismatch ? 'mismatch' : ''}" id="btn-toggle-receiver-kyc">
         <span>${receiverKyc.locationMismatch ? '⚠ Location Mismatch • View Bank &amp; GPS' : 'View Receiver Bank, IFSC &amp; GPS'}</span>
         <span>${kycExpandedDefault ? '▴' : '▾'}</span>
       </button>
@@ -2099,36 +2107,27 @@
               : `<span class="kyc-match-badge">✓ Bank Branch &amp; Server GPS Match</span>`
           }
         </div>
-      </div>
+      </div>`}
 
-      <div class="send-red-warning-banner" role="alert">
+      ${isUnknownRecipient ? '' : `<div class="send-red-warning-banner" role="alert">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
           <line x1="12" y1="9" x2="12" y2="13"></line>
           <line x1="12" y1="17" x2="12.01" y2="17"></line>
         </svg>
         <span>${t('sendRedBanner')}</span>
-      </div>
+      </div>`}
 
       <input type="number" class="pay-sheet-amt-input" id="sheet-pay-amount" value="${presetAmount || ''}" placeholder="₹0" min="1" inputmode="numeric" />
 
-      <div class="gpay-field" style="margin-bottom:10px;">
+      ${isUnknownRecipient ? '' : `<div class="gpay-field" style="margin-bottom:10px;">
         <label>Payment note / purpose</label>
         <input type="text" id="sheet-pay-purpose" value="${presetPurpose || ''}" placeholder="e.g. Groceries, Bus ticket, Rent" />
-      </div>
+      </div>`}
 
       <div style="background:#1c1b20;border:1px solid rgba(212,180,117,0.24);border-radius:14px;padding:12px 14px;margin-bottom:14px;">
-        <label style="display:block;font-size:12px;color:#9c9587;margin-bottom:6px;">UPI Bank Account</label>
-        ${
-          hasBank
-            ? `<select id="sheet-pay-method" style="width:100%;border:none;background:#1c1b20;color:#f5efe0;font-size:14.5px;font-weight:500;outline:none;">
-                ${state.banks.map((b, i) => `<option value="bank-${i}">${b.name} ••${b.last4} (Bal: ${formatINR(b.balance)})</option>`).join('')}
-              </select>`
-            : `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <span style="font-size:13px;color:#f28b82;">No bank account linked</span>
-                <button type="button" class="text-btn-blue" id="btn-quick-link-sbi">+ Quick Link SBI</button>
-              </div>`
-        }
+        <label style="display:block;font-size:12px;color:${isUnknownRecipient ? '#f28b82' : '#9c9587'};margin-bottom:6px;">${isUnknownRecipient ? 'Pay from' : 'UPI Bank Account'}</label>
+        ${bankPickerHtml}
       </div>
       <p class="form-error hidden" id="sheet-pay-error" style="margin-bottom:10px;text-align:center;"></p>
       <button type="button" class="btn-gpay-primary full-width" id="btn-sheet-proceed-pay">${t('paySecurely')}</button>
@@ -2149,6 +2148,12 @@
         openPaymentConfirmSheet({ recipientName, recipientUpi, contactId, presetAmount, presetPurpose, isUnknownQr, isCollectRequest, forceUnknown });
       };
     }
+    document.querySelectorAll('[data-select-bank]').forEach((button) => button.onclick = () => {
+      document.querySelectorAll('[data-select-bank]').forEach((item) => { item.classList.remove('selected'); item.querySelector('.unknown-bank-check').textContent = ''; });
+      button.classList.add('selected');
+      button.querySelector('.unknown-bank-check').textContent = '✓';
+      document.getElementById('sheet-pay-method').value = `bank-${button.dataset.selectBank}`;
+    });
 
     setTimeout(() => {
       const inp = document.getElementById('sheet-pay-amount');
@@ -2157,7 +2162,8 @@
 
     document.getElementById('btn-sheet-proceed-pay').onclick = () => {
       const amt = Number(document.getElementById('sheet-pay-amount').value);
-      const purpose = document.getElementById('sheet-pay-purpose').value.trim();
+      const purposeInput = document.getElementById('sheet-pay-purpose');
+      const purpose = purposeInput ? purposeInput.value.trim() : '';
       const methodSel = document.getElementById('sheet-pay-method');
       const err = document.getElementById('sheet-pay-error');
 
@@ -2202,26 +2208,27 @@
   }
 
   function openScamWarningSheet(payload, risk) {
+    const unknownRecipient = payload.isUnknownQr || !payload.isSaved;
     openSheet(`
       <div class="scam-alert-header">
         <span class="scam-alert-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
         </span>
         <div>
-          <strong style="display:block;font-size:15.5px;color:#f28b82;">${t('scamWarningTitle')}</strong>
-          <small style="color:#c9c1b0;">Paying ${formatINR(payload.amt)} to ${payload.recipientName}</small>
+          <strong style="display:block;font-size:15.5px;color:#f28b82;">${unknownRecipient ? 'Warning: Unknown recipient' : t('scamWarningTitle')}</strong>
+          <small style="color:#c9c1b0;">${unknownRecipient ? 'Check the recipient before paying.' : `Paying ${formatINR(payload.amt)} to ${payload.recipientName}`}</small>
         </div>
       </div>
 
-      <ul class="scam-reason-list">
+      ${unknownRecipient ? '' : `<ul class="scam-reason-list">
         ${risk.reasons.map((r) => `<li>${r}</li>`).join('')}
-      </ul>
+      </ul>`}
 
-      <div class="golden-rule-callout">${t('goldenRule')}</div>
+      ${unknownRecipient ? '' : `<div class="golden-rule-callout">${t('goldenRule')}</div>`}
 
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <button type="button" class="btn-gpay-primary full-width" id="btn-scam-cancel">${t('cancelSafe')}</button>
-        <button type="button" class="btn-danger-glass" id="btn-scam-override">${t('continueAnyway')}</button>
+        <button type="button" class="${unknownRecipient ? 'btn-danger-glass' : 'btn-gpay-primary full-width'}" id="btn-scam-override">${unknownRecipient ? 'Pay Now' : t('continueAnyway')}</button>
+        <button type="button" class="${unknownRecipient ? 'btn-gpay-primary full-width' : 'btn-danger-glass'}" id="btn-scam-cancel">${unknownRecipient ? 'Cancel Payment' : t('cancelSafe')}</button>
       </div>
     `);
 
@@ -2417,8 +2424,14 @@
   function executePayment({ recipientName, recipientUpi, contactId, amt, methodVal }) {
     const contact = contactId ? getContactById(contactId) : getContactByNameOrCreate(recipientName, recipientUpi);
     const idx = Number(methodVal.split('-')[1]);
-    state.banks[idx].balance -= amt;
-    const methodLabel = state.banks[idx].short;
+    const payingBank = state.banks[idx];
+    if (!payingBank || !Number.isFinite(Number(payingBank.balance)) || amt > Number(payingBank.balance)) {
+      showToast('This account no longer has enough available balance');
+      return;
+    }
+    payingBank.balance = Math.round((Number(payingBank.balance) - amt) * 100) / 100;
+    payingBank._revealed = true;
+    const methodLabel = payingBank.short;
     const paidBy = '';
 
     const now = new Date();
@@ -2435,11 +2448,11 @@
       timeLabel: `Today, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
       method: methodLabel,
       bankDetails: {
-        name: state.banks[idx].name,
-        accountNo: state.banks[idx].accountNo || `•••• •••• ${state.banks[idx].last4}`,
-        last4: state.banks[idx].last4,
-        ifsc: state.banks[idx].ifsc || '',
-        branch: state.banks[idx].bankBranchLocation || state.banks[idx].branch || state.user.bankBranch || ''
+        name: payingBank.name,
+        accountNo: payingBank.accountNo || `•••• •••• ${payingBank.last4}`,
+        last4: payingBank.last4,
+        ifsc: payingBank.ifsc || '',
+        branch: payingBank.bankBranchLocation || payingBank.branch || state.user.bankBranch || ''
       },
       paidByLabel: paidBy,
       status: 'Paid',
@@ -2464,10 +2477,15 @@
         <h2 style="font-family:var(--font-sans);font-size:28px;font-weight:500;margin-top:14px;color:#dfc287;">${formatINR(amt)}</h2>
         <p style="font-size:15px;font-weight:500;margin-top:4px;color:#f5efe0;">Paid to ${contact.fullName}</p>
         <p style="font-size:12.5px;color:#9c9587;margin-top:4px;">UPI Ref: ${newTx.upiRef}</p>
+        <button type="button" class="btn-gpay-outline full-width mt-24" id="btn-payment-success-details">View details</button>
         <button type="button" class="btn-gpay-primary full-width mt-24" id="btn-pay-done-ok">Done</button>
       </div>
     `);
 
+    document.getElementById('btn-payment-success-details').onclick = () => {
+      closeSheet();
+      openTransactionReceiptSheet(newTx.id);
+    };
     document.getElementById('btn-pay-done-ok').onclick = () => {
       closeSheet();
       if (activeChatContactId === contact.id) {
@@ -2650,7 +2668,9 @@
     const launchStart = document.getElementById('btn-launch-start');
     const launchScreen = document.getElementById('launch-screen');
     if (launchStart && launchScreen) {
-      launchStart.addEventListener('click', () => {
+      launchStart.addEventListener('click', (event) => {
+        event.preventDefault();
+        setOnboardingStep('intro');
         launchScreen.classList.add('is-leaving');
         window.setTimeout(() => launchScreen.classList.add('is-hidden'), 250);
       });
@@ -2675,6 +2695,8 @@
       startBtn.addEventListener('click', (event) => {
         event.preventDefault();
         setOnboardingStep('mobile');
+        const phoneInput = document.getElementById('onboard-phone-input');
+        if (phoneInput) phoneInput.focus();
       });
     }
 
@@ -2774,13 +2796,24 @@
         });
         document.getElementById('onboard-bank-loading').classList.add('hidden');
         document.getElementById('onboard-bank-kyc').classList.remove('hidden');
+        const termsCheckbox = document.getElementById('onboard-terms-checkbox');
+        termsCheckbox.checked = false;
+        document.getElementById('btn-onboard-agree-link').disabled = true;
       });
     }
 
     const agreeLinkBtn = document.getElementById('btn-onboard-agree-link');
+    const termsCheckbox = document.getElementById('onboard-terms-checkbox');
+    if (termsCheckbox && agreeLinkBtn) {
+      termsCheckbox.addEventListener('change', () => { agreeLinkBtn.disabled = !termsCheckbox.checked; });
+    }
     if (agreeLinkBtn) {
       agreeLinkBtn.addEventListener('click', () => {
         if (!pendingBankKyc) return;
+        if (!termsCheckbox || !termsCheckbox.checked) {
+          showToast('Please accept the Terms and Conditions to link your bank');
+          return;
+        }
 
         const cleanHandle = pendingBankKyc.holderName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '') || 'suraksha.user';
         state.user.name = pendingBankKyc.holderName;
@@ -2790,7 +2823,7 @@
         state.user.ifsc = pendingBankKyc.ifsc;
         state.user.bankBranch = pendingBankKyc.bankBranchLocation;
         state.user.frequentGps = pendingBankKyc.frequentGpsLocation;
-        state.user.termsAccepted = true;
+        state.user.termsAccepted = termsCheckbox.checked;
 
         if (!state.banks.some((b) => b.name === pendingBankKyc.bank.name)) {
           state.banks.push({

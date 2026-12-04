@@ -29,7 +29,7 @@
           </div>
         </div>
 
-        <button type="button" class="launch-cta" id="btn-launch-start">Get started</button>
+        <a href="#onboard-step-intro" class="launch-cta" id="btn-launch-start">Get started</a>
         <p class="launch-footer">Your safety comes first</p>
       </section>
 
@@ -127,9 +127,11 @@
             <h2 class="onboard-card-title">Verify details</h2>
 
             <div class="kyc-server-card" id="onboard-kyc-summary"></div>
-
-
-            <button type="button" class="btn-gpay-primary full-width" id="btn-onboard-agree-link">Verify details</button>
+            <label class="terms-consent-row">
+              <input type="checkbox" id="onboard-terms-checkbox" />
+              <span>I agree to the Terms and Conditions</span>
+            </label>
+            <button type="button" class="btn-gpay-primary full-width" id="btn-onboard-agree-link" disabled>Link bank account</button>
           </div>
         </div>
       </section>
@@ -194,7 +196,7 @@
                 </svg>
               </div>
               <div class="hero-cta-bottom-center">
-                <button type="button" class="btn-gpay-primary" id="btn-hero-add-bank" data-i18n="addBankBtn">Add bank account</button>
+                <button type="button" class="btn-gpay-primary" id="btn-hero-add-bank">Add bank account</button>
               </div>
             </div>
 
