@@ -77,6 +77,36 @@ button {
   box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18);
 }
 
+/* ===========================================================================
+   LAUNCH SPLASH — a security ritual before the onboarding flow
+   ========================================================================== */
+.launch-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(30px, env(safe-area-inset-top)) 24px max(22px, env(safe-area-inset-bottom));
+  color: #f8f0de;
+  background: radial-gradient(circle at 50% 28%, #252018, #0b0b0d 62%);
+  transition: opacity .25s ease, visibility .25s;
+}
+
+.launch-screen.is-leaving { opacity: 0; pointer-events: none; }
+.launch-screen.is-hidden { visibility: hidden; }
+.launch-content { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; transform: translateY(28px); }
+.launch-shield { width: 108px; height: 108px; filter: drop-shadow(0 10px 20px rgba(222,181,86,.16)); animation: shieldAppear .45s ease-out both; }
+.launch-shield svg { width: 100%; height: 100%; }
+.launch-copy { margin-top: 24px; text-align: center; }
+.launch-copy h1 { font-family: var(--font-sans); font-size: 31px; letter-spacing: -1px; font-weight: 600; }
+.launch-copy h1 em { font-style: normal; color: #e2bf72; }
+.launch-copy p { margin-top: 8px; font-size: 13px; color: #aaa295; }
+.launch-cta { width: 100%; max-width: 364px; padding: 15px 19px; border-radius: 14px; background: #dfc287; color: #231b0e; font-family: var(--font-sans); font-size: 14px; font-weight: 700; transition: transform .18s ease; }.launch-cta:active { transform: scale(.98); }
+.launch-footer { margin-top: 14px; font-size: 10px; color: #69645b; }
+@keyframes shieldAppear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .launch-screen *, .launch-screen::before, .launch-screen::after { animation: none !important; transition: none !important; } }
+
 @media (min-width: 450px) {
   .app-frame {
     height: min(94vh, 860px);
@@ -420,13 +450,19 @@ button {
   color: #1f1f1f;
 }
 
-/* Status Bento Grid (2 stacked smaller tiles on left, 1 big rectangle on right) */
+/* Swipeable account shortcuts — sized to leave the next chip visible. */
 .status-bento-grid {
-  display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 10px;
-  padding: 6px 16px 16px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 6px 16px 18px;
+}
+
+.status-bento-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .status-pill {
@@ -446,68 +482,89 @@ button {
 }
 
 .status-pill-compact {
-  padding: 8px 11px;
-  border-radius: 14px;
-  gap: 9px;
+  flex: 0 0 210px;
+  min-height: 66px;
+  padding: 9px 11px;
+  border-radius: 18px;
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 10px;
+  scroll-snap-align: start;
 }
 
 .status-pill-compact .status-pill-icon {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
 }
 
 .status-pill-compact .status-pill-icon svg {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
 }
 
 .status-pill-compact .status-pill-copy strong {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .status-pill-compact .status-pill-copy small {
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .status-pill-big-rect {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  flex-direction: column;
+  order: 1;
+  flex: 0 0 210px;
+  min-height: 66px;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  text-align: center;
+  justify-content: flex-start;
+  text-align: left;
   gap: 10px;
-  padding: 14px 12px;
+  padding: 9px 11px;
   border-radius: 18px;
+  scroll-snap-align: start;
+}
+
+#pill-rewards { order: 2; }
+#pill-wallet { order: 3; }
+
+.status-pill-wallet {
+  background: rgba(223, 194, 135, 0.12);
 }
 
 .status-pill-big-rect .status-pill-icon {
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
 }
 
 .status-pill-big-rect .status-pill-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
 }
 
 .txn-rect-main {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 2px;
   width: 100%;
 }
 
 .txn-rect-main strong {
   font-family: var(--font-sans);
-  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 0;
+  font-size: 13px;
+  line-height: 1.18;
   font-weight: 600;
   color: #1f1f1f;
 }
 
 .txn-rect-main small {
-  font-size: 11.5px;
+  width: 100%;
+  font-size: 12px;
   color: #5f6368;
   white-space: nowrap;
   overflow: hidden;
@@ -541,9 +598,15 @@ button {
 .status-pill-copy {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
 }
 
 .status-pill-copy strong {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 0;
   font-size: 13px;
   font-weight: 600;
   color: #1f1f1f;
@@ -551,7 +614,11 @@ button {
 }
 
 .status-pill-copy small {
+  max-width: 100%;
   font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: #444746;
   margin-top: 1px;
 }
@@ -4663,11 +4730,20 @@ html, body {
 }
 
 .otp-code-input {
+  height: 52px !important;
+  padding: 0 !important;
   text-align: center;
-  font-size: 22px !important;
-  letter-spacing: 10px;
+  text-indent: 0.55em;
+  font-size: 21px !important;
+  letter-spacing: 0.55em;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: #dfc287 !important;
+}
+
+.otp-code-input::placeholder {
+  color: #938c7e;
+  opacity: 0.7;
 }
 
 .otp-hint-text {

@@ -181,6 +181,7 @@
       banks: [], // Starts empty: "Add bank account"
       cards: [],
       rewardsTotal: 0,
+      walletBalance: 0,
       flexWaitlistJoined: false,
       cibilChecked: false,
       cibilScore: 784,
@@ -539,6 +540,7 @@
         } else if (!parsed.familyGuard.relationship || !parsed.familyGuard.memberEmail) {
           parsed.familyGuard = { ...createDefaultState().familyGuard };
         }
+        if (!Number.isFinite(parsed.walletBalance)) parsed.walletBalance = 0;
         return parsed;
       }
     } catch (e) {}
@@ -964,6 +966,8 @@
     applyLanguage();
 
     document.getElementById('home-rewards-subtext').textContent = formatINR(state.rewardsTotal);
+    const walletBalance = document.getElementById('home-wallet-balance');
+    if (walletBalance) walletBalance.textContent = formatINR(state.walletBalance || 0);
     const homeFgSub = document.getElementById('home-fg-subtext');
     if (homeFgSub && state.familyGuard) {
       homeFgSub.textContent = state.familyGuard.enabled ? `Above ${formatINR(state.familyGuard.threshold)}` : 'Paused';
@@ -1266,6 +1270,9 @@
         renderTransactionsList();
         openSubscreen('sub-transactions');
         break;
+      case 'wallet':
+        openWalletSheet();
+        break;
       case 'manage-bills':
         renderSavedBillers();
         openSubscreen('sub-manage-bills');
@@ -1321,6 +1328,33 @@
       default:
         break;
     }
+  }
+
+  function openWalletSheet() {
+    const balance = state.walletBalance || 0;
+    openSheet(`
+      <div class="wallet-sheet-head">
+        <span class="wallet-sheet-icon">₹</span>
+        <div><h3 class="sheet-title">Suraksha Wallet</h3><p class="sheet-sub">Use your balance for fast, secure payments.</p></div>
+      </div>
+      <div class="wallet-balance-card"><small>Available balance</small><strong>${formatINR(balance)}</strong></div>
+      <div class="gpay-form">
+        <div class="gpay-field"><label for="wallet-add-amount">Add money</label><input id="wallet-add-amount" type="number" min="1" inputmode="decimal" placeholder="Enter amount" /></div>
+        <button type="button" class="btn-gpay-primary full-width" id="btn-add-wallet-money">Add to wallet</button>
+      </div>
+    `);
+    document.getElementById('btn-add-wallet-money').onclick = () => {
+      const amount = Number(document.getElementById('wallet-add-amount').value);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('Enter a valid amount');
+        return;
+      }
+      state.walletBalance = balance + amount;
+      saveState();
+      renderHomeTab();
+      closeSheet();
+      showToast(`${formatINR(amount)} added to your wallet`);
+    };
   }
 
   // 1. Add Bank Account Sheet
@@ -2540,6 +2574,16 @@
   // ========================================================================
 
   function initEvents() {
+    // Launch splash intentionally gates the existing onboarding rather than changing it.
+    const launchStart = document.getElementById('btn-launch-start');
+    const launchScreen = document.getElementById('launch-screen');
+    if (launchStart && launchScreen) {
+      launchStart.addEventListener('click', () => {
+        launchScreen.classList.add('is-leaving');
+        window.setTimeout(() => launchScreen.classList.add('is-hidden'), 250);
+      });
+    }
+
     // Intro -> Mobile OTP -> Bank Server & GPS KYC Consent Onboarding
     const languageNames = ['English','हिन्दी','অসমীয়া','বাংলা','ગુજરાતી','ಕನ್ನಡ','कोंकणी','മലയാളം','मैथिली','मराठी','नेपाली','ଓଡ଼ିଆ','ਪੰਜਾਬੀ','संस्कृतम्','سنڌي','தமிழ்','తెలుగు','اردو','बोडो','डोगरी','मणिपुरी','संथाली'];
     const languageSelect = document.getElementById('login-language-select');

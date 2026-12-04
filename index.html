@@ -13,6 +13,26 @@
   <div class="device-stage">
     <div class="app-frame" id="app-frame">
 
+      <!-- Opening splash: a deliberate security-first entry point before onboarding. -->
+      <section class="launch-screen" id="launch-screen" aria-label="Welcome to Suraksha Pay">
+        <div class="launch-content">
+          <div class="launch-shield" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M60 10L100 25.5V56.8C100 84.4 82.6 108.3 60 115C37.4 108.3 20 84.4 20 56.8V25.5L60 10Z" fill="url(#launchShieldFill)" stroke="#F3D58E" stroke-width="2"/>
+              <path d="M42 59L53.3 70.3L79 44.5" stroke="#FFF2CE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs><linearGradient id="launchShieldFill" x1="21" y1="9" x2="101" y2="116" gradientUnits="userSpaceOnUse"><stop stop-color="#4A3A1D"/><stop offset="1" stop-color="#17130C"/></linearGradient></defs>
+            </svg>
+          </div>
+          <div class="launch-copy">
+            <h1>Suraksha <em>Pay</em></h1>
+            <p>Secure payments, made simple.</p>
+          </div>
+        </div>
+
+        <button type="button" class="launch-cta" id="btn-launch-start">Get started</button>
+        <p class="launch-footer">Your safety comes first</p>
+      </section>
+
       <!-- =========================================================
            INTRO, OTP & BANK KYC ONBOARDING WIZARD
            ========================================================= -->
@@ -64,7 +84,7 @@
               <div class="hidden" id="onboard-otp-panel">
                 <div class="gpay-field">
                   <label for="onboard-otp-input">Enter 6-digit OTP</label>
-                  <input type="tel" id="onboard-otp-input" maxlength="6" inputmode="numeric" placeholder="• • • • • •" class="otp-code-input" />
+                  <input type="tel" id="onboard-otp-input" maxlength="6" inputmode="numeric" placeholder="••••••" class="otp-code-input" aria-label="Enter 6-digit OTP" />
                 </div>
                 <p class="otp-hint-text" id="onboard-otp-sent-msg">OTP sent via SMS</p>
                 <button type="button" class="text-btn-blue hidden" id="btn-onboard-resend-otp" disabled>Resend OTP <span id="otp-resend-countdown">30s</span></button>
@@ -272,6 +292,19 @@
                   <strong data-i18n="txnHistory">Transaction history</strong>
                   <small id="home-txn-latest">Latest: GSRTC • ₹412</small>
                 </div>
+              </button>
+
+              <button type="button" class="status-pill status-pill-compact" id="pill-wallet" data-action="wallet">
+                <span class="status-pill-icon status-pill-wallet">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#DFC287" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v10A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-10Z"/>
+                    <path d="M4 9h16M15.5 14.5h2"/>
+                  </svg>
+                </span>
+                <span class="status-pill-copy">
+                  <strong>Wallet</strong>
+                  <small id="home-wallet-balance">₹0</small>
+                </span>
               </button>
             </div>
 
